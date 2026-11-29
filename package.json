@@ -24,7 +24,8 @@
     "health:plan": "repnix setup --plan --format json",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "health:dead-code": "knip",
-    "health:duplication": "jscpd src"
+    "health:duplication": "jscpd src",
+    "openapi:generate": "node scripts/generate-openapi.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",
