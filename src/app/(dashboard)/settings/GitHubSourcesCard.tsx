@@ -8,14 +8,14 @@ import {
   syncGitHubAction,
 } from "./actions";
 import { ConnectionStatusList, InlineActionForm, RemoveSourceAction } from "./ConnectionPrimitives";
-import type { SettingsData } from "./load-settings-data";
+import type { GitHubSettingsData } from "./load-settings-data";
 
 export function GitHubSourcesCard({
   organizationName,
   data,
 }: {
   organizationName: string;
-  data: SettingsData;
+  data: GitHubSettingsData;
 }) {
   const {
     canManageSources,
@@ -91,7 +91,7 @@ export function GitHubSourcesCard({
                     <InlineActionForm
                       action={removeGitHubAccountAction}
                       fieldName="organizationAccountId"
-                      label="Remove"
+                      label="Disconnect"
                       value={account.id}
                     />
                   ) : null}
@@ -200,7 +200,11 @@ export function GitHubSourcesCard({
                 />
               ) : null}
               {canManageSources ? (
-                <RemoveSourceAction action={removeGitHubRepositoryAction} sourceId={source.id} />
+                <RemoveSourceAction
+                  action={removeGitHubRepositoryAction}
+                  label="Disconnect"
+                  sourceId={source.id}
+                />
               ) : null}
             </div>
           </>

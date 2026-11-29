@@ -1,11 +1,11 @@
 import { Alert } from "panel-frame-ui";
-import type { SettingsData } from "./load-settings-data";
+import type { SettingsAlertsData } from "./load-settings-data";
 
 export function SettingsAlerts({
   alerts,
   organizationName,
 }: {
-  alerts: SettingsData["alerts"];
+  alerts: SettingsAlertsData;
   organizationName: string;
 }) {
   const {

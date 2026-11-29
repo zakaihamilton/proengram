@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 export function GET(request: Request): Promise<Response> {
   return handleOAuthCallback(request, {
     connectionKey: "githubConnection",
+    settingsPath: "/settings/connections/github",
     getStateCookieName: getGitHubOAuthStateCookieName,
     verifyState: verifyGitHubOAuthState,
     exchangeCode: exchangeGitHubAuthorizationCode,

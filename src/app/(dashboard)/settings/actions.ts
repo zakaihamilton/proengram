@@ -21,6 +21,9 @@ import {
 } from "@/lib/google-drive/connections";
 import { processGoogleDriveSyncJob } from "@/lib/google-drive/sync-worker";
 
+const GITHUB_SETTINGS_PATH = "/settings/connections/github";
+const GOOGLE_DRIVE_SETTINGS_PATH = "/settings/connections/google-drive";
+
 async function requireActionIdentity(action: string) {
   const identity = await getDashboardIdentity();
   if (!identity) redirect("/login");
@@ -31,7 +34,7 @@ async function requireActionIdentity(action: string) {
 export async function addGitHubRepositoryAction(formData: FormData): Promise<void> {
   const identity = await requireActionIdentity("source:manage");
   const [owner, repository, extra] = String(formData.get("repository") ?? "").split("/");
-  if (!owner || !repository || extra) redirect("/settings?githubRepository=error");
+  if (!owner || !repository || extra) redirect(`${GITHUB_SETTINGS_PATH}?githubRepository=error`);
   let sourceId: string | null = null;
   try {
     const source = await addGitHubRepositorySource({
@@ -43,7 +46,7 @@ export async function addGitHubRepositoryAction(formData: FormData): Promise<voi
     });
     sourceId = source.id;
   } catch {
-    redirect("/settings?githubRepository=error");
+    redirect(`${GITHUB_SETTINGS_PATH}?githubRepository=error`);
   }
   if (sourceId) {
     try {
@@ -68,7 +71,7 @@ export async function addGitHubRepositoryAction(formData: FormData): Promise<voi
     }
   }
   revalidateGitHubPages();
-  redirect("/settings?githubRepository=added");
+  redirect(`${GITHUB_SETTINGS_PATH}?githubRepository=added`);
 }
 
 export async function retryGitHubWebhookAction(formData: FormData): Promise<void> {
@@ -85,7 +88,7 @@ export async function retryGitHubWebhookAction(formData: FormData): Promise<void
     console.error("GitHub repository webhook retry failed.");
   }
   revalidateGitHubPages();
-  redirect(`/settings?githubWebhook=${active ? "active" : "error"}`);
+  redirect(`${GITHUB_SETTINGS_PATH}?githubWebhook=${active ? "active" : "error"}`);
 }
 
 export async function removeGitHubAccountAction(formData: FormData): Promise<void> {
@@ -97,10 +100,10 @@ export async function removeGitHubAccountAction(formData: FormData): Promise<voi
       organizationAccountId: String(formData.get("organizationAccountId") ?? ""),
     });
   } catch {
-    redirect("/settings?githubAccount=error");
+    redirect(`${GITHUB_SETTINGS_PATH}?githubAccount=error`);
   }
   revalidateGitHubPages();
-  redirect("/settings?githubAccount=removed");
+  redirect(`${GITHUB_SETTINGS_PATH}?githubAccount=removed`);
 }
 
 export async function removeGitHubRepositoryAction(formData: FormData): Promise<void> {
@@ -112,10 +115,10 @@ export async function removeGitHubRepositoryAction(formData: FormData): Promise<
       sourceId: String(formData.get("sourceId") ?? ""),
     });
   } catch {
-    redirect("/settings?githubRepository=error");
+    redirect(`${GITHUB_SETTINGS_PATH}?githubRepository=error`);
   }
   revalidateGitHubPages();
-  redirect("/settings?githubRepository=removed");
+  redirect(`${GITHUB_SETTINGS_PATH}?githubRepository=removed`);
 }
 
 export async function syncGitHubAction(formData: FormData): Promise<void> {
@@ -129,10 +132,10 @@ export async function syncGitHubAction(formData: FormData): Promise<void> {
     );
     itemCount = result.itemCount;
   } catch {
-    redirect("/settings?github=error");
+    redirect(`${GITHUB_SETTINGS_PATH}?github=error`);
   }
   revalidateGitHubPages();
-  redirect(`/settings?github=synced&count=${itemCount}`);
+  redirect(`${GITHUB_SETTINGS_PATH}?github=synced&count=${itemCount}`);
 }
 
 export async function addGoogleDriveSourceAction(formData: FormData): Promise<void> {
@@ -140,7 +143,7 @@ export async function addGoogleDriveSourceAction(formData: FormData): Promise<vo
   const scope = String(formData.get("scope") ?? "folders");
   const selectedFolderIds = scope === "drive" ? [] : formData.getAll("folderId").map(String);
   if (scope !== "drive" && selectedFolderIds.length === 0) {
-    redirect("/settings?googleDriveSource=emptyScope");
+    redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=emptyScope`);
   }
   let sourceId: string;
   try {
@@ -158,10 +161,10 @@ export async function addGoogleDriveSourceAction(formData: FormData): Promise<vo
     });
     after(() => processGoogleDriveSyncJob(job.jobId).catch(() => false));
   } catch {
-    redirect("/settings?googleDriveSource=error");
+    redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=error`);
   }
   revalidateGoogleDrivePages();
-  redirect("/settings?googleDriveSource=saved");
+  redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=saved`);
 }
 
 export async function syncGoogleDriveAction(formData: FormData): Promise<void> {
@@ -175,10 +178,10 @@ export async function syncGoogleDriveAction(formData: FormData): Promise<void> {
     });
     after(() => processGoogleDriveSyncJob(job.jobId).catch(() => false));
   } catch {
-    redirect("/settings?googleDriveSource=error");
+    redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=error`);
   }
   revalidateGoogleDrivePages();
-  redirect("/settings?googleDriveSource=queued");
+  redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=queued`);
 }
 
 export async function removeGoogleDriveSourceAction(formData: FormData): Promise<void> {
@@ -190,10 +193,10 @@ export async function removeGoogleDriveSourceAction(formData: FormData): Promise
       sourceId: String(formData.get("sourceId") ?? ""),
     });
   } catch {
-    redirect("/settings?googleDriveSource=error");
+    redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=error`);
   }
   revalidateGoogleDrivePages();
-  redirect("/settings?googleDriveSource=removed");
+  redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=removed`);
 }
 
 export async function disconnectGoogleDriveAction(): Promise<void> {
@@ -204,20 +207,22 @@ export async function disconnectGoogleDriveAction(): Promise<void> {
       subjectId: identity.subjectId,
     });
   } catch {
-    redirect("/settings?googleDriveConnection=error");
+    redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveConnection=error`);
   }
   revalidateGoogleDrivePages();
-  redirect("/settings?googleDriveConnection=disconnected");
+  redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveConnection=disconnected`);
 }
 
 function revalidateGitHubPages(): void {
   revalidatePath("/settings");
+  revalidatePath(GITHUB_SETTINGS_PATH);
   revalidatePath("/overview");
   revalidatePath("/knowledge");
 }
 
 function revalidateGoogleDrivePages(): void {
   revalidatePath("/settings");
+  revalidatePath(GOOGLE_DRIVE_SETTINGS_PATH);
   revalidatePath("/overview");
   revalidatePath("/knowledge");
 }

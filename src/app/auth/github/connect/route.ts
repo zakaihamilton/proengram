@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 export function GET(request: Request): Promise<Response> {
   return startOAuthConnection(request, {
     connectionKey: "githubConnection",
+    settingsPath: "/settings/connections/github",
     isEncryptionConfigured: isGitHubTokenEncryptionConfigured,
     getStateCookieName: getGitHubOAuthStateCookieName,
     signState: signGitHubOAuthState,

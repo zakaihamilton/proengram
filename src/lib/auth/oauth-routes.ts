@@ -16,6 +16,7 @@ type OAuthToken = { accessToken: string };
 
 type OAuthProvider<TToken extends OAuthToken, TProfile> = {
   connectionKey: "githubConnection" | "googleDriveConnection";
+  settingsPath: string;
   getStateCookieName: (state: string) => string;
   verifyState: (token: string, state: string) => Promise<OAuthState>;
   exchangeCode: (input: { code: string; codeVerifier: string }) => Promise<TToken>;
@@ -35,7 +36,7 @@ export async function handleOAuthCallback<TToken extends OAuthToken, TProfile>(
   const redirect = (reason: string) =>
     NextResponse.redirect(
       new URL(
-        `/settings?${provider.connectionKey}=${encodeURIComponent(reason)}`,
+        `${provider.settingsPath}?${provider.connectionKey}=${encodeURIComponent(reason)}`,
         getPublicOrigin(),
       ),
     );
@@ -95,6 +96,7 @@ export async function handleOAuthCallback<TToken extends OAuthToken, TProfile>(
 
 type OAuthStartProvider = {
   connectionKey: "githubConnection" | "googleDriveConnection";
+  settingsPath: string;
   isEncryptionConfigured: () => boolean;
   getStateCookieName: (state: string) => string;
   signState: (input: Omit<OAuthState, "state">) => Promise<{ state: string; cookieToken: string }>;
@@ -111,7 +113,9 @@ export async function startOAuthConnection(
   provider: OAuthStartProvider,
 ): Promise<Response> {
   const setupRedirect = () =>
-    NextResponse.redirect(new URL(`/settings?${provider.connectionKey}=setup`, getPublicOrigin()));
+    NextResponse.redirect(
+      new URL(`${provider.settingsPath}?${provider.connectionKey}=setup`, getPublicOrigin()),
+    );
   const identity = await getDashboardIdentity();
   if (!identity) return NextResponse.redirect(new URL("/login", getPublicOrigin()));
   if (!(await authorizeAppAction(identity, "source:manage"))) {

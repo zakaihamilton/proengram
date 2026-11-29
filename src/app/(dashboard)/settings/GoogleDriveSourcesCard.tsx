@@ -8,7 +8,7 @@ import {
   syncGoogleDriveAction,
 } from "./actions";
 import { ConnectionStatusList, InlineActionForm, RemoveSourceAction } from "./ConnectionPrimitives";
-import type { SettingsData } from "./load-settings-data";
+import type { GoogleDriveSettingsData } from "./load-settings-data";
 
 function folderDisplayPath(
   folderId: string,
@@ -31,7 +31,7 @@ export function GoogleDriveSourcesCard({
   data,
 }: {
   organizationName: string;
-  data: SettingsData;
+  data: GoogleDriveSettingsData;
 }) {
   const {
     canManageSources,
@@ -43,7 +43,6 @@ export function GoogleDriveSourcesCard({
     googleDrives,
     googleDriveFolders,
     googleDriveListingError,
-    alerts,
   } = data;
 
   return (
@@ -89,8 +88,7 @@ export function GoogleDriveSourcesCard({
         </div>
       ) : null}
 
-      {alerts.googleDriveConnectionState === "connected" ||
-      googleDriveAccount?.status === "active" ? (
+      {googleDriveAccount?.status === "active" ? (
         <>
           {googleDriveListingError ? (
             <p className="metric-note">
@@ -212,7 +210,11 @@ export function GoogleDriveSourcesCard({
                 />
               ) : null}
               {canManageSources ? (
-                <RemoveSourceAction action={removeGoogleDriveSourceAction} sourceId={source.id} />
+                <RemoveSourceAction
+                  action={removeGoogleDriveSourceAction}
+                  label="Disconnect"
+                  sourceId={source.id}
+                />
               ) : null}
             </div>
           </>

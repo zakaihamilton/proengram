@@ -16,45 +16,155 @@ import {
 } from "@/lib/google-drive/connections";
 import { listGoogleDriveFolders } from "@/lib/google-drive/drive-api";
 
+export type SettingsSearchParams = Record<string, string | string[] | undefined>;
+
+export type SettingsAlertsData = {
+  githubState?: string;
+  githubConnectionState?: string;
+  githubRepositoryState?: string;
+  githubWebhookState?: string;
+  githubAccountState?: string;
+  count?: string;
+  googleDriveConnectionState?: string;
+  googleDriveSourceState?: string;
+};
+
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export async function loadSettingsData(
-  identity: ProEngramIdentity,
-  params: Record<string, string | string[] | undefined>,
-) {
-  const canManageSources = await authorizeAppAction(identity, "source:manage").catch(() => false);
-  const canSyncSources = await authorizeAppAction(identity, "source:sync").catch(() => false);
-  const dashboardAuthReady = Boolean(
-    process.env.PERMINISTER_DASHBOARD_CLIENT_ID && process.env.PERMINISTER_DASHBOARD_CLIENT_SECRET,
-  );
-  const mcpAuthReady = Boolean(
-    process.env.PERMINISTER_MCP_CLIENT_ID && process.env.PERMINISTER_MCP_CLIENT_SECRET,
-  );
-  const githubOAuthReady = isGitHubConfigured();
-  const googleDriveReady = isGoogleDriveConfigured();
-  const databaseReady = isDatabaseConfigured();
+export function loadSettingsAlerts(params: SettingsSearchParams): SettingsAlertsData {
+  return {
+    githubState: first(params.github),
+    githubConnectionState: first(params.githubConnection),
+    githubRepositoryState: first(params.githubRepository),
+    githubWebhookState: first(params.githubWebhook),
+    githubAccountState: first(params.githubAccount),
+    count: first(params.count),
+    googleDriveConnectionState: first(params.googleDriveConnection),
+    googleDriveSourceState: first(params.googleDriveSource),
+  };
+}
 
-  const googleDriveAccount = databaseReady
-    ? await getGoogleDriveAccountConnection(identity.organization.organizationId).catch(() => null)
-    : null;
-  const googleDriveSources = databaseReady
-    ? await listGoogleDriveSources(identity.organization.organizationId).catch(() => [])
-    : [];
+export async function loadConnectionSettingsBase(identity: ProEngramIdentity) {
+  const [canManageSources, canSyncSources] = await Promise.all([
+    authorizeAppAction(identity, "source:manage").catch(() => false),
+    authorizeAppAction(identity, "source:sync").catch(() => false),
+  ]);
+
+  return {
+    canManageSources,
+    canSyncSources,
+    dashboardAuthReady: Boolean(
+      process.env.PERMINISTER_DASHBOARD_CLIENT_ID &&
+        process.env.PERMINISTER_DASHBOARD_CLIENT_SECRET,
+    ),
+    mcpAuthReady: Boolean(
+      process.env.PERMINISTER_MCP_CLIENT_ID && process.env.PERMINISTER_MCP_CLIENT_SECRET,
+    ),
+    githubOAuthReady: isGitHubConfigured(),
+    googleDriveReady: isGoogleDriveConfigured(),
+    databaseReady: isDatabaseConfigured(),
+    mcpUrl: getMcpResourceUri(),
+    githubCallbackUrl: new URL("/auth/github/callback", getPublicOrigin()).toString(),
+    googleDriveCallbackUrl: new URL("/auth/google-drive/callback", getPublicOrigin()).toString(),
+  };
+}
+
+export async function loadSettingsOverviewData(identity: ProEngramIdentity) {
+  const base = await loadConnectionSettingsBase(identity);
+  const organizationId = identity.organization.organizationId;
+  const [githubAccounts, githubSources, googleDriveAccount, googleDriveSources] = base.databaseReady
+    ? await Promise.all([
+        listGitHubAccountConnections(organizationId).catch(() => []),
+        listGitHubRepositorySources(organizationId).catch(() => []),
+        getGoogleDriveAccountConnection(organizationId).catch(() => null),
+        listGoogleDriveSources(organizationId).catch(() => []),
+      ])
+    : [[], [], null, []];
+
+  return {
+    ...base,
+    githubAccounts,
+    githubSources,
+    googleDriveAccount,
+    googleDriveSources,
+  };
+}
+
+export async function loadGitHubSettingsData(identity: ProEngramIdentity) {
+  const base = await loadConnectionSettingsBase(identity);
+  const organizationId = identity.organization.organizationId;
+  const [githubAccounts, githubSources] = base.databaseReady
+    ? await Promise.all([
+        listGitHubAccountConnections(organizationId).catch(() => []),
+        listGitHubRepositorySources(organizationId).catch(() => []),
+      ])
+    : [[], []];
+
+  const activeSources = githubSources.filter((source) => source.status === "active");
+  const connectedRepositories = new Set(
+    activeSources.map((source) => `${source.owner}/${source.repository}`.toLowerCase()),
+  );
+  const repositoryChoices = new Map<
+    string,
+    { repositories: Awaited<ReturnType<typeof listGitHubAccountRepositories>>; error: boolean }
+  >();
+
+  if (base.canManageSources && base.githubOAuthReady && base.databaseReady) {
+    const choices = await Promise.all(
+      githubAccounts.map(async (account) => {
+        if (account.status !== "active") {
+          return { accountId: account.id, repositories: [], error: false };
+        }
+        try {
+          return {
+            accountId: account.id,
+            repositories: await listGitHubAccountRepositories(organizationId, account.id),
+            error: false,
+          };
+        } catch {
+          return { accountId: account.id, repositories: [], error: true };
+        }
+      }),
+    );
+    for (const choice of choices) repositoryChoices.set(choice.accountId, choice);
+  }
+
+  return {
+    ...base,
+    githubAccounts,
+    githubSources,
+    activeSources,
+    connectedRepositories,
+    repositoryChoices,
+    connected: base.githubOAuthReady && activeSources.length > 0,
+  };
+}
+
+export async function loadGoogleDriveSettingsData(identity: ProEngramIdentity) {
+  const base = await loadConnectionSettingsBase(identity);
+  const organizationId = identity.organization.organizationId;
+  const [googleDriveAccount, googleDriveSources] = base.databaseReady
+    ? await Promise.all([
+        getGoogleDriveAccountConnection(organizationId).catch(() => null),
+        listGoogleDriveSources(organizationId).catch(() => []),
+      ])
+    : [null, []];
 
   let googleDrives: Awaited<ReturnType<typeof listAvailableGoogleSharedDrives>> = [];
   let googleDriveFolders = new Map<string, Awaited<ReturnType<typeof listGoogleDriveFolders>>>();
   let googleDriveListingError = false;
+
   if (
-    canManageSources &&
-    googleDriveReady &&
-    databaseReady &&
+    base.canManageSources &&
+    base.googleDriveReady &&
+    base.databaseReady &&
     googleDriveAccount?.status === "active"
   ) {
     try {
-      const accessToken = await getGoogleDriveAccessToken(identity.organization.organizationId);
-      googleDrives = await listAvailableGoogleSharedDrives(identity.organization.organizationId);
+      const accessToken = await getGoogleDriveAccessToken(organizationId);
+      googleDrives = await listAvailableGoogleSharedDrives(organizationId);
       const folders = await Promise.all(
         googleDrives.map(
           async (drive) =>
@@ -70,76 +180,16 @@ export async function loadSettingsData(
     }
   }
 
-  const githubAccounts = databaseReady
-    ? await listGitHubAccountConnections(identity.organization.organizationId).catch(() => [])
-    : [];
-  const githubSources = databaseReady
-    ? await listGitHubRepositorySources(identity.organization.organizationId).catch(() => [])
-    : [];
-  const activeSources = githubSources.filter((source) => source.status === "active");
-  const connectedRepositories = new Set(
-    activeSources.map((source) => `${source.owner}/${source.repository}`.toLowerCase()),
-  );
-  const repositoryChoices = new Map<
-    string,
-    { repositories: Awaited<ReturnType<typeof listGitHubAccountRepositories>>; error: boolean }
-  >();
-  if (canManageSources && githubOAuthReady && databaseReady) {
-    const choices = await Promise.all(
-      githubAccounts.map(async (account) => {
-        if (account.status !== "active") {
-          return { accountId: account.id, repositories: [], error: false };
-        }
-        try {
-          return {
-            accountId: account.id,
-            repositories: await listGitHubAccountRepositories(
-              identity.organization.organizationId,
-              account.id,
-            ),
-            error: false,
-          };
-        } catch {
-          return { accountId: account.id, repositories: [], error: true };
-        }
-      }),
-    );
-    for (const choice of choices) repositoryChoices.set(choice.accountId, choice);
-  }
-
   return {
-    canManageSources,
-    canSyncSources,
-    dashboardAuthReady,
-    mcpAuthReady,
-    githubOAuthReady,
-    googleDriveReady,
-    databaseReady,
+    ...base,
     googleDriveAccount,
     googleDriveSources,
     googleDrives,
     googleDriveFolders,
     googleDriveListingError,
-    githubAccounts,
-    githubSources,
-    activeSources,
-    connectedRepositories,
-    repositoryChoices,
-    connected: githubOAuthReady && activeSources.length > 0,
-    mcpUrl: getMcpResourceUri(),
-    githubCallbackUrl: new URL("/auth/github/callback", getPublicOrigin()).toString(),
-    googleDriveCallbackUrl: new URL("/auth/google-drive/callback", getPublicOrigin()).toString(),
-    alerts: {
-      githubState: first(params.github),
-      githubConnectionState: first(params.githubConnection),
-      githubRepositoryState: first(params.githubRepository),
-      githubWebhookState: first(params.githubWebhook),
-      githubAccountState: first(params.githubAccount),
-      count: first(params.count),
-      googleDriveConnectionState: first(params.googleDriveConnection),
-      googleDriveSourceState: first(params.googleDriveSource),
-    },
   };
 }
 
-export type SettingsData = Awaited<ReturnType<typeof loadSettingsData>>;
+export type SettingsOverviewData = Awaited<ReturnType<typeof loadSettingsOverviewData>>;
+export type GitHubSettingsData = Awaited<ReturnType<typeof loadGitHubSettingsData>>;
+export type GoogleDriveSettingsData = Awaited<ReturnType<typeof loadGoogleDriveSettingsData>>;

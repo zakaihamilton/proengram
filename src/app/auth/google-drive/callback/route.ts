@@ -14,6 +14,7 @@ export const runtime = "nodejs";
 export function GET(request: Request): Promise<Response> {
   return handleOAuthCallback(request, {
     connectionKey: "googleDriveConnection",
+    settingsPath: "/settings/connections/google-drive",
     getStateCookieName: getGoogleDriveOAuthStateCookieName,
     verifyState: verifyGoogleDriveOAuthState,
     exchangeCode: exchangeGoogleDriveAuthorizationCode,

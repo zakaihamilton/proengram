@@ -29,11 +29,13 @@ export function InlineActionForm({
 export function RemoveSourceAction({
   action,
   sourceId,
+  label = "Remove",
 }: {
   action: (formData: FormData) => Promise<void>;
   sourceId: string;
+  label?: string;
 }) {
-  return <InlineActionForm action={action} fieldName="sourceId" label="Remove" value={sourceId} />;
+  return <InlineActionForm action={action} fieldName="sourceId" label={label} value={sourceId} />;
 }
 
 export function ConnectionStatusList<T extends { id: string }>({
