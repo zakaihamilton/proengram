@@ -51,6 +51,7 @@ export type KnowledgeContentInput = {
 
 export type BrainSearchFilters = {
   kind?: BrainItemKind;
+  excludeKinds?: BrainItemKind[];
   sourceId?: string;
   projectName?: string;
   ownerSubjectId?: string;

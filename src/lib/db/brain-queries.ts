@@ -41,6 +41,9 @@ async function searchItems(
   const selectedKind = kind ?? filters.kind;
   if (selectedKind) where.push(`item.kind = ${bind(selectedKind)}`);
   if (excludeKind) where.push(`item.kind <> ${bind(excludeKind)}`);
+  if (filters.excludeKinds?.length) {
+    where.push(`NOT (item.kind = ANY(${bind(filters.excludeKinds)}::text[]))`);
+  }
   if (filters.sourceId) where.push(`item.source_id = ${bind(filters.sourceId)}::uuid`);
   if (filters.projectName) {
     const projectField = filters.includeHistory ? "version.project_name" : "item.project_name";
@@ -416,7 +419,7 @@ export async function listKnowledgeSearchSources(
          FROM github_repository_sources WHERE organization_id = $1
        UNION ALL
        SELECT id::text AS source_id, drive_name AS label
-         FROM google_drive_sources WHERE organization_id = $1
+         FROM google_drive_sources WHERE organization_id = $1 AND status = 'active'
      ) AS sources ORDER BY label`,
     [organizationId],
   );
@@ -430,6 +433,7 @@ export async function getOverview(organizationId: string, includePolicies = true
     pool.query<{ kind: string; count: string }>(
       `SELECT kind, count(*)::text AS count FROM brain_items
         WHERE organization_id = $1 AND is_active = true
+          AND kind <> 'google_drive_document'
           AND ($2::boolean OR kind <> 'sentry8_policy')
         GROUP BY kind`,
       [organizationId, includePolicies],
@@ -437,13 +441,16 @@ export async function getOverview(organizationId: string, includePolicies = true
     pool.query(
       `SELECT ${ITEM_FIELDS} FROM brain_items
         WHERE organization_id = $1 AND visibility = 'company' AND is_active = true
+          AND kind <> 'google_drive_document'
           AND ($2::boolean OR kind <> 'sentry8_policy')
         ORDER BY updated_at DESC LIMIT 5`,
       [organizationId, includePolicies],
     ),
     pool.query(
       `SELECT DISTINCT ON (source) source, status, item_count, message, completed_at
-         FROM source_syncs WHERE organization_id = $1 ORDER BY source, started_at DESC`,
+         FROM source_syncs
+        WHERE organization_id = $1 AND source <> 'google_drive'
+        ORDER BY source, started_at DESC`,
       [organizationId],
     ),
   ]);

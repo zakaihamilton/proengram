@@ -16,10 +16,8 @@ import { processGitHubSyncJob } from "@/lib/github/sync-worker";
 import {
   addGoogleDriveSource,
   disconnectGoogleDriveAccount,
-  enqueueGoogleDriveSyncJob,
   removeGoogleDriveSource,
 } from "@/lib/google-drive/connections";
-import { processGoogleDriveSyncJob } from "@/lib/google-drive/sync-worker";
 
 const GITHUB_SETTINGS_PATH = "/settings/connections/github";
 const GOOGLE_DRIVE_SETTINGS_PATH = "/settings/connections/google-drive";
@@ -140,48 +138,27 @@ export async function syncGitHubAction(formData: FormData): Promise<void> {
 
 export async function addGoogleDriveSourceAction(formData: FormData): Promise<void> {
   const identity = await requireActionIdentity("source:manage");
+  if (formData.get("sharingConsent") !== "on") {
+    redirect(GOOGLE_DRIVE_SETTINGS_PATH + "?googleDriveSource=consentRequired");
+  }
   const scope = String(formData.get("scope") ?? "folders");
   const selectedFolderIds = scope === "drive" ? [] : formData.getAll("folderId").map(String);
   if (scope !== "drive" && selectedFolderIds.length === 0) {
     redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=emptyScope`);
   }
-  let sourceId: string;
   try {
-    sourceId = await addGoogleDriveSource({
+    await addGoogleDriveSource({
       organizationId: identity.organization.organizationId,
       subjectId: identity.subjectId,
       driveId: String(formData.get("driveId") ?? ""),
       folderIds: selectedFolderIds,
+      companySharingConsentVersion: "2026-11-30-live-v1",
     });
-    const job = await enqueueGoogleDriveSyncJob({
-      organizationId: identity.organization.organizationId,
-      sourceId,
-      actorSubjectId: identity.subjectId,
-      trigger: "initial",
-    });
-    after(() => processGoogleDriveSyncJob(job.jobId).catch(() => false));
   } catch {
     redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=error`);
   }
   revalidateGoogleDrivePages();
   redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=saved`);
-}
-
-export async function syncGoogleDriveAction(formData: FormData): Promise<void> {
-  const identity = await requireActionIdentity("source:sync");
-  try {
-    const job = await enqueueGoogleDriveSyncJob({
-      organizationId: identity.organization.organizationId,
-      sourceId: String(formData.get("sourceId") ?? ""),
-      actorSubjectId: identity.subjectId,
-      trigger: "poll",
-    });
-    after(() => processGoogleDriveSyncJob(job.jobId).catch(() => false));
-  } catch {
-    redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=error`);
-  }
-  revalidateGoogleDrivePages();
-  redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=queued`);
 }
 
 export async function removeGoogleDriveSourceAction(formData: FormData): Promise<void> {

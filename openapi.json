@@ -3,7 +3,7 @@
   "info": {
     "title": "ProEngram API",
     "version": "0.1.0",
-    "description": "Company knowledge dashboard, sync webhooks, and remote MCP server API."
+    "description": "Company knowledge dashboard, source webhooks, live Google Drive MCP search, and remote assistant MCP API."
   },
   "servers": [
     {
@@ -139,88 +139,6 @@
       "get": {
         "operationId": "getCronGithubsync",
         "summary": "GET /api/cron/github-sync",
-        "tags": [
-          "Cron"
-        ],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/XTraceId"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GenericJsonObject"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ]
-      }
-    },
-    "/api/cron/google-drive-reconcile": {
-      "get": {
-        "operationId": "getCronGoogledrivereconcile",
-        "summary": "GET /api/cron/google-drive-reconcile",
-        "tags": [
-          "Cron"
-        ],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/XTraceId"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GenericJsonObject"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Error response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ]
-      }
-    },
-    "/api/cron/google-drive-sync": {
-      "get": {
-        "operationId": "getCronGoogledrivesync",
-        "summary": "GET /api/cron/google-drive-sync",
         "tags": [
           "Cron"
         ],

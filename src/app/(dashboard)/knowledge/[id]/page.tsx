@@ -9,6 +9,10 @@ import { MarkdownContent } from "@/components/markdown-content";
 import { authorizeAppAction, requireDashboardIdentity } from "@/lib/auth/session";
 import { formatDate } from "@/lib/date";
 import { getBrainItem, getBrainItemHistory, getBrainItemVersion } from "@/lib/db/brain";
+import {
+  parseGoogleDriveDocumentReference,
+  readGoogleDriveDocument,
+} from "@/lib/google-drive/connections";
 import { formatKnowledgeCitations } from "@/lib/knowledge/validation";
 
 const labels = {
@@ -36,6 +40,61 @@ export default async function KnowledgeItemPage({
   const { id } = await params;
   const query = await searchParams;
   const versionId = Array.isArray(query.version) ? query.version[0] : query.version;
+  const driveReference = parseGoogleDriveDocumentReference(id);
+  if (driveReference) {
+    if (versionId) notFound();
+    const document = await readGoogleDriveDocument({
+      organizationId: identity.organization.organizationId,
+      ...driveReference,
+    }).catch(() => null);
+    if (!document) notFound();
+    return (
+      <main className="page-content">
+        <PageHeader
+          eyebrow="LIVE GOOGLE DRIVE FILE"
+          title={document.title}
+          description={
+            <span>
+              Google Drive ·{" "}
+              {document.sourceModifiedAt
+                ? `Modified ${formatDate(document.sourceModifiedAt)}`
+                : "Current file"}
+            </span>
+          }
+          actions={
+            <Link className="pf-button pf-button-secondary" href="/knowledge">
+              Back to library
+            </Link>
+          }
+        />
+        <Alert tone="info">
+          This file was read live from Google Drive. ProEngram does not save a local copy. Revision
+          history is managed in Google Drive.
+        </Alert>
+        <div className="result-layout">
+          <Card className="content-card">
+            <Badge tone="neutral">Google Drive · Live</Badge>
+            <article className="result-body" style={{ marginTop: 20 }}>
+              <MarkdownContent markdown={document.content} />
+            </article>
+          </Card>
+          <Card className="content-card">
+            <div className="card-heading">
+              <div>
+                <h2>Source</h2>
+                <p>Content is read from the selected Google Drive scope on demand.</p>
+              </div>
+            </div>
+            {document.sourceUrl ? (
+              <a className="source-link" href={document.sourceUrl} rel="noreferrer" target="_blank">
+                Open in Google Drive ↗
+              </a>
+            ) : null}
+          </Card>
+        </div>
+      </main>
+    );
+  }
   const [canReadPolicies, canContribute] = await Promise.all([
     authorizeAppAction(identity, "policy:read").catch(() => false),
     authorizeAppAction(identity, "result:save").catch(() => false),
@@ -50,7 +109,7 @@ export default async function KnowledgeItemPage({
   } catch {
     notFound();
   }
-  if (!item) notFound();
+  if (!item || item.kind === "google_drive_document") notFound();
   const [viewedVersion, history] = await Promise.all([
     versionId
       ? getBrainItemVersion(identity.organization.organizationId, id, versionId).catch(() => null)

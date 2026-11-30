@@ -1,7 +1,6 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import type { PoolClient } from "pg";
 import { writeActivity } from "@/lib/db/brain";
 import { getPool } from "@/lib/db/pool";
 import { withDatabaseTransaction } from "@/lib/db/transaction";
@@ -13,6 +12,7 @@ import {
   refreshGoogleDriveAccessToken,
   revokeGoogleDriveAuthorization,
 } from "./oauth";
+import { purgeGoogleDriveSources } from "./purge";
 import {
   decryptGoogleDriveToken,
   encryptGoogleDriveToken,
@@ -51,22 +51,6 @@ export function isGoogleDriveConfigured(): boolean {
   }
 }
 
-async function deactivateOrganizationDriveItems(
-  client: PoolClient,
-  organizationId: string,
-): Promise<void> {
-  await client.query(
-    `UPDATE brain_items
-        SET is_active = false, updated_at = now()
-      WHERE kind = 'google_drive_document'
-        AND organization_id = $1
-        AND source_id IN (
-          SELECT id FROM google_drive_sources WHERE organization_id = $1
-        )`,
-    [organizationId],
-  );
-}
-
 export async function connectGoogleDriveAccount(input: {
   organizationId: string;
   subjectId: string;
@@ -74,7 +58,74 @@ export async function connectGoogleDriveAccount(input: {
   token: GoogleDriveToken;
 }): Promise<void> {
   if (!isGoogleDriveConfigured()) throw new Error("Google Drive OAuth is not configured.");
+  const pool = await getPool();
+  if (!pool) throw new Error("Nanogres PostgreSQL is not configured.");
+  const previousResult = await pool.query<{
+    google_subject: string;
+    refresh_token_ciphertext: string;
+  }>(
+    `SELECT google_subject, refresh_token_ciphertext FROM google_drive_accounts
+      WHERE organization_id = $1 LIMIT 1`,
+    [input.organizationId],
+  );
+  const previous = previousResult.rows[0];
+  if (
+    previous &&
+    previous.google_subject !== input.profile.subject &&
+    previous.refresh_token_ciphertext
+  ) {
+    try {
+      await revokeGoogleDriveAuthorization(
+        decryptGoogleDriveToken(previous.refresh_token_ciphertext),
+      );
+    } catch {
+      // The old account is removed from ProEngram even if remote revocation fails.
+    }
+  }
   await withDatabaseTransaction(async (client) => {
+    const existingResult = await client.query<{
+      id: string;
+      google_subject: string;
+      refresh_token_ciphertext: string;
+      status: "active" | "reauthorize_required";
+    }>(
+      `SELECT id, google_subject, refresh_token_ciphertext, status
+         FROM google_drive_accounts
+        WHERE organization_id = $1
+        FOR UPDATE`,
+      [input.organizationId],
+    );
+    const existing = existingResult.rows[0];
+    const sourceResult = await client.query<{ id: string }>(
+      `SELECT id FROM google_drive_sources WHERE organization_id = $1 FOR UPDATE`,
+      [input.organizationId],
+    );
+    if (
+      !existing ||
+      existing.google_subject !== input.profile.subject ||
+      existing.refresh_token_ciphertext === "" ||
+      existing.status !== "active"
+    ) {
+      await purgeGoogleDriveSources(
+        client,
+        input.organizationId,
+        sourceResult.rows.map((row) => row.id),
+        true,
+      );
+      if (existing) {
+        await client.query(
+          `DELETE FROM activity_events
+            WHERE organization_id = $1 AND item_kind = 'google_drive_account' AND item_id = $2`,
+          [input.organizationId, existing.id],
+        );
+      }
+    } else {
+      await purgeGoogleDriveSources(
+        client,
+        input.organizationId,
+        sourceResult.rows.map((row) => row.id),
+      );
+    }
     const result = await client.query<{ id: string }>(
       `INSERT INTO google_drive_accounts
         (id, organization_id, google_subject, google_email, access_token_ciphertext,
@@ -105,7 +156,7 @@ export async function connectGoogleDriveAccount(input: {
     if (!accountId) throw new Error("Google Drive account could not be saved.");
     await client.query(
       `UPDATE google_drive_sources
-          SET status = 'active', updated_at = now()
+          SET status = 'active', change_page_token = NULL, last_synced_at = NULL, updated_at = now()
         WHERE organization_id = $1 AND status = 'needs_auth'`,
       [input.organizationId],
     );
@@ -115,9 +166,7 @@ export async function connectGoogleDriveAccount(input: {
       actorSubjectId: input.subjectId,
       action: "source:manage",
       itemKind: "google_drive_account",
-      itemId: accountId,
-      summary: `Connected Google Drive account ${input.profile.email}.`,
-      metadata: { email: input.profile.email },
+      summary: "Connected a Google Drive account.",
     });
   });
 }
@@ -160,7 +209,7 @@ export async function getGoogleDriveAccessToken(organizationId: string): Promise
     );
     const account = result.rows[0];
     if (account?.status !== "active") {
-      throw new Error("Reconnect Google Drive in Settings before syncing this source.");
+      throw new Error("Reconnect Google Drive in Settings before searching this source.");
     }
     if (timestamp(account.access_token_expires_at) > Date.now() + 60_000) {
       return { accessToken: decryptGoogleDriveToken(account.access_token_ciphertext), error: null };
@@ -173,17 +222,22 @@ export async function getGoogleDriveAccessToken(organizationId: string): Promise
       );
     } catch (error) {
       if (!(error instanceof GoogleDriveReauthorizationRequiredError)) throw error;
-      await client.query(
-        `UPDATE google_drive_accounts SET status = 'reauthorize_required', updated_at = now()
-          WHERE id = $1`,
-        [account.id],
-      );
-      await client.query(
-        `UPDATE google_drive_sources SET status = 'needs_auth', updated_at = now()
-          WHERE organization_id = $1`,
+      const sources = await client.query<{ id: string }>(
+        `SELECT id FROM google_drive_sources WHERE organization_id = $1 FOR UPDATE`,
         [organizationId],
       );
-      await deactivateOrganizationDriveItems(client, organizationId);
+      await purgeGoogleDriveSources(
+        client,
+        organizationId,
+        sources.rows.map((row) => row.id),
+        true,
+      );
+      await client.query(
+        `DELETE FROM activity_events
+          WHERE organization_id = $1 AND item_kind = 'google_drive_account' AND item_id = $2`,
+        [organizationId, account.id],
+      );
+      await client.query(`DELETE FROM google_drive_accounts WHERE id = $1`, [account.id]);
       return { accessToken: null, error };
     }
 
@@ -215,30 +269,36 @@ export async function disconnectGoogleDriveAccount(input: {
     [input.organizationId],
   );
   const account = result.rows[0];
-  if (!account) return;
-  try {
-    await revokeGoogleDriveAuthorization(decryptGoogleDriveToken(account.refresh_token_ciphertext));
-  } catch {
-    // Continue removing the local grant even if Google has already revoked the token.
+  if (account?.refresh_token_ciphertext) {
+    try {
+      await revokeGoogleDriveAuthorization(
+        decryptGoogleDriveToken(account.refresh_token_ciphertext),
+      );
+    } catch {
+      // Continue removing the local grant even if Google has already revoked the token.
+    }
   }
 
   await withDatabaseTransaction(async (client) => {
-    await client.query(
-      `UPDATE google_drive_accounts
-          SET status = 'reauthorize_required', access_token_ciphertext = '', refresh_token_ciphertext = '',
-              access_token_expires_at = now(), updated_at = now()
-        WHERE organization_id = $1`,
+    const sourceResult = await client.query<{ id: string }>(
+      `SELECT id FROM google_drive_sources WHERE organization_id = $1 FOR UPDATE`,
       [input.organizationId],
     );
-    await client.query(
-      `UPDATE google_drive_sources SET status = 'needs_auth', updated_at = now()
-        WHERE organization_id = $1`,
-      [input.organizationId],
+    await purgeGoogleDriveSources(
+      client,
+      input.organizationId,
+      sourceResult.rows.map((row) => row.id),
+      true,
     );
-    await deactivateOrganizationDriveItems(client, input.organizationId);
+    if (account) {
+      await client.query(
+        `DELETE FROM activity_events
+          WHERE organization_id = $1 AND item_kind = 'google_drive_account' AND item_id = $2`,
+        [input.organizationId, account.id],
+      );
+    }
     await client.query(
-      `UPDATE google_drive_sync_jobs SET status = 'cancelled', updated_at = now()
-        WHERE organization_id = $1 AND status IN ('pending', 'running')`,
+      `DELETE FROM google_drive_accounts WHERE organization_id = $1`,
       [input.organizationId],
     );
     await writeActivity(client, {
@@ -247,8 +307,7 @@ export async function disconnectGoogleDriveAccount(input: {
       actorSubjectId: input.subjectId,
       action: "source:manage",
       itemKind: "google_drive_account",
-      itemId: account.id,
-      summary: `Disconnected Google Drive account ${account.google_email}.`,
+      summary: "Disconnected Google Drive and removed its selected sources.",
     });
   }, pool);
 }

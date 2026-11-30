@@ -13,6 +13,7 @@ const kindLabels = {
 } as const;
 
 export function BrainItemCard({ item }: { item: BrainItem }) {
+  const itemPath = `/knowledge/${encodeURIComponent(item.id)}`;
   return (
     <Card className="brain-item">
       <div className="brain-item-meta">
@@ -29,8 +30,8 @@ export function BrainItemCard({ item }: { item: BrainItem }) {
         className="brain-item-title"
         href={
           item.isHistoricalMatch && item.matchVersionId
-            ? `/knowledge/${item.id}?version=${item.matchVersionId}`
-            : `/knowledge/${item.id}`
+            ? `${itemPath}?version=${item.matchVersionId}`
+            : itemPath
         }
       >
         {item.title}

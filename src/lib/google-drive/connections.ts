@@ -7,16 +7,16 @@ export {
 } from "./accounts";
 export {
   addGoogleDriveSource,
-  type GoogleDriveSourceSyncConfig,
-  getGoogleDriveSourceSyncConfig,
+  getGoogleDriveSource,
+  type GoogleDriveSource,
   listAvailableGoogleSharedDrives,
   listGoogleDriveSources,
   removeGoogleDriveSource,
 } from "./sources";
 export {
-  claimGoogleDriveSyncJob,
-  completeGoogleDriveSyncJob,
-  enqueueGoogleDriveReconciliationJobs,
-  enqueueGoogleDriveSyncJob,
-  failGoogleDriveSyncJob,
-} from "./sync-jobs";
+  createGoogleDriveDocumentReference,
+  listGoogleDriveDocumentRevisions,
+  parseGoogleDriveDocumentReference,
+  readGoogleDriveDocument,
+  searchGoogleDriveDocuments,
+} from "./live";

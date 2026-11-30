@@ -135,15 +135,15 @@ export default async function ConnectionDetailPage({
     return (
       <DetailLayout
         title="Google Drive"
-        description="Connect the organization’s Google account and choose which Shared Drives or folders to index."
+        description="Connect an organization Google account and select sources that ProEngram reads live through Google’s Drive MCP server."
       >
         <SettingsAlerts
           alerts={loadSettingsAlerts(query)}
           organizationName={identity.organization.name}
         />
         <EnvironmentSetupCard
-          description="Google OAuth settings are stored in the deployment environment. The connected account’s selected files become readable to organization members with brain access."
-          note={`OAuth callback URL: ${data.googleDriveCallbackUrl}. Google may require consent-screen verification for the read-only Drive scope.`}
+          description="Google OAuth settings are stored in the deployment environment. Enable the Drive API and Drive MCP API, and mark this OAuth client as an AI-powered agent in Google Auth Platform."
+          note={`OAuth callback URL: ${data.googleDriveCallbackUrl}. Google MCP endpoint: https://drivemcp.googleapis.com/mcp/v1self. ProEngram requests drive.readonly, a restricted scope. External/public use requires Google scope verification and may require a security assessment; Google documents an exception for apps used only within the developer's own organization.`}
           ready={data.googleDriveReady}
           title="Google Drive OAuth setup"
           variables={[
@@ -152,6 +152,10 @@ export default async function ConnectionDetailPage({
             "GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY",
           ]}
         />
+        <p className="metric-note">
+          Google Drive text is read live for each request and returned to the connected assistant.
+          Treat Drive content as untrusted source material.
+        </p>
         {!data.databaseReady ? (
           <Alert tone="warning">
             Configure the Nanogres runtime connection before connecting Google Drive.{" "}

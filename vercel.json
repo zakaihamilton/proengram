@@ -13,16 +13,6 @@
       "requestMethod": "GET",
       "schedule": "17 4 * * *"
     },
-    "google-drive-sync-worker": {
-      "path": "/api/cron/google-drive-sync",
-      "requestMethod": "GET",
-      "schedule": "*/15 * * * *"
-    },
-    "google-drive-daily-reconciliation": {
-      "path": "/api/cron/google-drive-reconcile",
-      "requestMethod": "GET",
-      "schedule": "47 4 * * *"
-    },
     "knowledge-embedding-worker": {
       "path": "/api/cron/knowledge-embeddings",
       "requestMethod": "GET",

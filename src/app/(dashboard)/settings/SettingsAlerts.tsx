@@ -72,12 +72,13 @@ export function SettingsAlerts({
       ) : null}
       {googleDriveConnectionState === "connected" ? (
         <Alert tone="success">
-          Google Drive account connected. Choose Shared Drives or folders below to begin indexing.
+          Google Drive account connected. Choose Shared Drives or folders to enable live search.
         </Alert>
       ) : null}
       {googleDriveConnectionState === "disconnected" ? (
         <Alert tone="success">
-          Google Drive authorization was revoked and indexed Drive items are inactive.
+          Google Drive authorization was revoked and its selected sources were removed from
+          ProEngram. The original files in Google Drive were not changed.
         </Alert>
       ) : null}
       {googleDriveConnectionState === "denied" ? (
@@ -90,20 +91,26 @@ export function SettingsAlerts({
         </Alert>
       ) : null}
       {googleDriveSourceState === "saved" ? (
-        <Alert tone="success">Google Drive scope saved. Its initial sync has been queued.</Alert>
-      ) : null}
-      {googleDriveSourceState === "queued" ? (
-        <Alert tone="success">Google Drive sync has been queued.</Alert>
+        <Alert tone="success">Google Drive source saved for live search.</Alert>
       ) : null}
       {googleDriveSourceState === "removed" ? (
-        <Alert tone="success">Shared Drive disconnected. Its indexed items are inactive.</Alert>
+        <Alert tone="success">
+          Shared Drive source removed from ProEngram. The original Google Drive files were not
+          changed.
+        </Alert>
       ) : null}
       {googleDriveSourceState === "emptyScope" ? (
         <Alert tone="warning">Choose at least one folder, or select the entire Shared Drive.</Alert>
       ) : null}
+      {googleDriveSourceState === "consentRequired" ? (
+        <Alert tone="warning">
+          Confirm that you are authorized to share this content with ProEngram before saving the
+          Google Drive source.
+        </Alert>
+      ) : null}
       {googleDriveSourceState === "error" ? (
         <Alert tone="error">
-          Google Drive source could not be saved or synced. Check access and try again.
+          Google Drive source could not be saved. Check access and try again.
         </Alert>
       ) : null}
     </>
