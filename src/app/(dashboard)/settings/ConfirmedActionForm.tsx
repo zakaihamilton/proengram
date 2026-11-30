@@ -26,7 +26,7 @@ export function ConfirmedActionForm({
   return (
     <form action={action} className={className} onSubmit={confirmSubmit}>
       {fieldName && value ? <input name={fieldName} type="hidden" value={value} /> : null}
-      <button className="text-link" type="submit">
+      <button className="pf-button pf-button-secondary" type="submit">
         {label}
       </button>
     </form>

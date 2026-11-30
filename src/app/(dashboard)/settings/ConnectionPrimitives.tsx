@@ -19,7 +19,7 @@ export function InlineActionForm({
   return (
     <form action={action}>
       <input name={fieldName} type="hidden" value={value} />
-      <button className="text-link" type="submit">
+      <button className="pf-button pf-button-secondary" type="submit">
         {label}
       </button>
     </form>
