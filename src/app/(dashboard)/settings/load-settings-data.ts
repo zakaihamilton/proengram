@@ -15,7 +15,6 @@ import {
   listGoogleDriveSources,
 } from "@/lib/google-drive/connections";
 import { listGoogleDriveFolders } from "@/lib/google-drive/drive-api";
-import { isGoogleDriveModelArmorConfigured } from "@/lib/google-drive/model-armor";
 
 export type SettingsSearchParams = Record<string, string | string[] | undefined>;
 
@@ -65,7 +64,6 @@ export async function loadConnectionSettingsBase(identity: ProEngramIdentity) {
     ),
     githubOAuthReady: isGitHubConfigured(),
     googleDriveReady: isGoogleDriveConfigured(),
-    googleDriveModelArmorReady: isGoogleDriveModelArmorConfigured(),
     databaseReady: isDatabaseConfigured(),
     mcpUrl: getMcpResourceUri(),
     githubCallbackUrl: new URL("/auth/github/callback", getPublicOrigin()).toString(),

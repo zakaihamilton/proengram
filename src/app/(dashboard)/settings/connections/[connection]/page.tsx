@@ -152,24 +152,9 @@ export default async function ConnectionDetailPage({
             "GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY",
           ]}
         />
-        <EnvironmentSetupCard
-          description="Google Model Armor screens live Google Drive text before the assistant MCP endpoint returns it. If configuration is missing or screening fails, the assistant will not receive Drive content."
-          note="This integration exchanges Vercel OIDC for short-lived Google Cloud credentials. Do not create or upload a service-account key file. Configure a regional Model Armor template with prompt-injection and jailbreak detection enabled. Ready means all required variable names are present; successful use also requires valid GCP IAM bindings and a working template."
-          ready={data.googleDriveModelArmorReady}
-          title="Assistant content screening"
-          variables={[
-            "GOOGLE_DRIVE_MODEL_ARMOR_PROJECT_ID",
-            "GOOGLE_DRIVE_MODEL_ARMOR_PROJECT_NUMBER",
-            "GOOGLE_DRIVE_MODEL_ARMOR_POOL_ID",
-            "GOOGLE_DRIVE_MODEL_ARMOR_PROVIDER_ID",
-            "GOOGLE_DRIVE_MODEL_ARMOR_SERVICE_ACCOUNT",
-            "GOOGLE_DRIVE_MODEL_ARMOR_LOCATION",
-            "GOOGLE_DRIVE_MODEL_ARMOR_TEMPLATE_ID",
-          ]}
-        />
         <p className="metric-note">
-          Setup guides: <a href="https://vercel.com/docs/oidc/gcp">Vercel OIDC for Google Cloud</a>{" "}
-          and <a href="https://docs.cloud.google.com/model-armor">Google Cloud Model Armor</a>.
+          Google Drive text is read live for each request and returned to the connected assistant.
+          Treat Drive content as untrusted source material.
         </p>
         {!data.databaseReady ? (
           <Alert tone="warning">

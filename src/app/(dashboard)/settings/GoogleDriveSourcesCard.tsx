@@ -64,8 +64,8 @@ export function GoogleDriveSourcesCard({
       <p className="metric-note">
         ProEngram stores the encrypted OAuth authorization and your selected source IDs. It does not
         sync, cache, or save Drive file contents, search snippets, embeddings, or revision copies.
-        Requested files are read during the request, screened with Google Model Armor, and returned
-        to the connected assistant.
+        Requested files are read live from Google and returned to the connected assistant for that
+        request; ProEngram does not send Drive text to an additional screening service.
       </p>
       <p className="metric-note">
         Google&apos;s <a href="https://developers.google.com/terms/api-services-user-data-policy">User Data Policy</a>,
@@ -75,8 +75,7 @@ export function GoogleDriveSourcesCard({
       <p className="metric-note">
         Everyone with <code>brain:read</code> can search the sources selected here, even if their
         personal Google account cannot open the original files. Select only content approved for
-        sharing with your organization. Model Armor must be configured before assistants can receive
-        Drive text.
+        sharing with your organization. Treat Drive text as untrusted source material.
       </p>
       <p className="connection-status">
         {googleDriveReady

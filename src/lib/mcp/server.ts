@@ -7,9 +7,9 @@ import { registerGitHubTools } from "./tools/github-tools";
 import { registerKnowledgeTools } from "./tools/knowledge-tools";
 import { registerMemoryTools } from "./tools/memory-tools";
 
-function createServer(principal: McpPrincipal, vercelOidcToken: string | null): McpServer {
+function createServer(principal: McpPrincipal): McpServer {
   const server = new McpServer({ name: "ProEngram", version: "0.1.0" });
-  registerKnowledgeTools(server, principal, vercelOidcToken);
+  registerKnowledgeTools(server, principal);
   registerMemoryTools(server, principal);
   registerGitHubTools(server, principal);
   return server;
@@ -18,9 +18,8 @@ function createServer(principal: McpPrincipal, vercelOidcToken: string | null): 
 export async function handleMcpRequest(
   request: Request,
   principal: McpPrincipal,
-  vercelOidcToken: string | null,
 ): Promise<Response> {
-  const server = createServer(principal, vercelOidcToken);
+  const server = createServer(principal);
   const transport = new WebStandardStreamableHTTPServerTransport({
     enableJsonResponse: true,
   });

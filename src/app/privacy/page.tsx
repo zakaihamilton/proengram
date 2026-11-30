@@ -72,24 +72,11 @@ export default function PrivacyPage() {
               Vercel hosts the dashboard and service endpoints. Perminister handles identity and
               access checks, Google&apos;s hosted Drive MCP server provides live Drive search and
               file access, Nanogres provides the database, and GitHub is used for repository sync
-              and pull requests. Google Cloud Model Armor screens Google Drive text for prompt
-              injection before ProEngram returns it to a connected assistant. Assistant responses
-              containing Drive text are withheld unless screening completes successfully. When a
-              user asks a connected assistant such as ChatGPT or Claude to search or read company
-              knowledge, ProEngram returns requested excerpts or documents to that assistant
-              provider. The provider then processes the result under its own privacy practices and
-              account settings.
-            </p>
-            <p>
-              Drive text sent for screening is processed by Google Cloud Model Armor. Google says
-              its standard sanitization processing does not retain content, but a Model Armor
-              template can be configured to send full content to Cloud Logging. Production templates
-              keep sanitize-operation logging disabled. See Google Cloud&apos;s{" "}
-              <a href="https://docs.cloud.google.com/model-armor/overview">
-                Model Armor data handling guidance
-              </a>
-              . If screening is not configured or fails, ProEngram does not return Drive content to
-              assistants.
+              and pull requests. ProEngram does not send Drive text to a separate content-screening
+              service. When a user asks a connected assistant such as ChatGPT or Claude to search or
+              read company knowledge, ProEngram returns requested excerpts or documents to that
+              assistant provider. The provider then processes the result under its own privacy
+              practices and account settings.
             </p>
             <p>
               Access to workspace information is controlled by organization permissions. Selected
