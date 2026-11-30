@@ -90,24 +90,27 @@ export default async function HomePage() {
         <section aria-labelledby="welcome-title" className="welcome-hero">
           <div className="welcome-copy">
             <p className="welcome-kicker">
-              <span aria-hidden="true" /> A shared brain for your company
+              <span aria-hidden="true" /> Source-linked company knowledge
             </p>
             <h1 id="welcome-title">
-              Your team’s best answers <em>stay useful.</em>
+              Find the answer. <em>See its source.</em>
             </h1>
             <p className="welcome-intro">
-              Give ChatGPT and Claude the company context your team trusts, and keep useful answers
-              close to the sources they came from.
+              Search approved knowledge from GitHub and Google Shared Drives. Use source-linked
+              answers in ProEngram, ChatGPT, or Claude.
             </p>
             <div className="welcome-actions">
               <Link className="welcome-primary" href="/login">
-                Open your workspace <ArrowIcon />
+                Sign in to your workspace <ArrowIcon />
               </Link>
-              <span className="welcome-action-note">Secure sign-in through Perminister</span>
+              <Link className="welcome-secondary" href="#how-it-works">
+                See how it works <ArrowIcon />
+              </Link>
             </div>
             <div className="welcome-integrations">
               <span>Works with</span>
               <strong>GitHub</strong>
+              <strong>Google Drive</strong>
               <strong>ChatGPT</strong>
               <strong>Claude</strong>
             </div>
@@ -157,6 +160,9 @@ export default async function HomePage() {
                 <span>Shared with your team</span>
               </div>
             </div>
+            <p className="welcome-preview-note">
+              Illustrative answer and sample sources; no live company documents are shown.
+            </p>
           </div>
         </section>
 
@@ -310,29 +316,12 @@ export default async function HomePage() {
           </WelcomeReveal>
         </section>
 
-        <section aria-labelledby="welcome-cta-title" className="welcome-cta">
-          <WelcomeReveal className="welcome-cta-panel">
-            <div className="welcome-cta-copy">
-              <p className="welcome-section-kicker">Get started</p>
-              <h2 id="welcome-cta-title">
-                Start with the company documents your team already trusts.
-              </h2>
-            </div>
-            <div className="welcome-cta-actions">
-              <Link className="welcome-primary" href="/login">
-                Open your workspace <ArrowIcon />
-              </Link>
-              <span>Secure sign-in through Perminister</span>
-            </div>
-          </WelcomeReveal>
-        </section>
-
         <footer className="welcome-footer">
           <Link aria-label="ProEngram home" className="welcome-brand welcome-footer-brand" href="/">
             <Image alt="" className="welcome-footer-icon" height={24} src={appIcon} width={24} />
             <span>ProEngram</span>
           </Link>
-          <p>Keep the context. Share what works.</p>
+          <p>Company knowledge, linked to its sources.</p>
         </footer>
       </div>
     </main>
