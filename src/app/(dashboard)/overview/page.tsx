@@ -13,6 +13,7 @@ export default async function OverviewPage() {
   let overview: Awaited<ReturnType<typeof getOverview>> = null;
   let githubSourceReady = false;
   let googleDriveSourceReady = false;
+  let googleDriveSourceCount = 0;
   let storageError = false;
   if (isDatabaseConfigured()) {
     try {
@@ -23,7 +24,8 @@ export default async function OverviewPage() {
       ]);
       overview = loadedOverview;
       githubSourceReady = githubSources.some((source) => source.status === "active");
-      googleDriveSourceReady = googleDriveSources.some((source) => source.status === "active");
+      googleDriveSourceCount = googleDriveSources.filter((source) => source.status === "active").length;
+      googleDriveSourceReady = googleDriveSourceCount > 0;
     } catch {
       storageError = true;
     }
@@ -78,15 +80,15 @@ export default async function OverviewPage() {
         </Card>
         <Card className="metric-card">
           <div className="metric-label">
-            Google Drive documents{" "}
+            Google Drive sources{" "}
             <Badge tone={googleDriveReady ? "success" : "warning"}>
               {googleDriveReady ? "Connected" : "Setup needed"}
             </Badge>
           </div>
           <strong className="metric-value">
-            {overview ? overview.counts.drive.toLocaleString() : "—"}
+            {overview ? googleDriveSourceCount.toLocaleString() : "—"}
           </strong>
-          <div className="metric-note">Docs, Sheets, Slides, and PDFs in selected scopes</div>
+          <div className="metric-note">Searched live from Google when requested</div>
         </Card>
         <Card className="metric-card">
           <div className="metric-label">
@@ -206,7 +208,7 @@ export default async function OverviewPage() {
                 className="status-indicator"
                 data-status={googleDriveReady ? "connected" : "not-connected"}
               >
-                {googleDriveReady ? "Ready to sync" : "Setup needed"}
+                {googleDriveReady ? "Live search ready" : "Setup needed"}
               </span>
             </div>
             <div className="status-row">

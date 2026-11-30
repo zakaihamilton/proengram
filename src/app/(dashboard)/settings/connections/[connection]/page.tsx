@@ -135,15 +135,15 @@ export default async function ConnectionDetailPage({
     return (
       <DetailLayout
         title="Google Drive"
-        description="Connect the organization’s Google account and choose which Shared Drives or folders to index."
+        description="Connect an organization Google account and select sources that ProEngram reads live through Google’s Drive MCP server."
       >
         <SettingsAlerts
           alerts={loadSettingsAlerts(query)}
           organizationName={identity.organization.name}
         />
         <EnvironmentSetupCard
-          description="Google OAuth settings are stored in the deployment environment. The connected account’s selected files become readable to organization members with brain access."
-          note={`OAuth callback URL: ${data.googleDriveCallbackUrl}. Google may require consent-screen verification for the read-only Drive scope.`}
+          description="Google OAuth settings are stored in the deployment environment. Enable the Drive API and Drive MCP API, and mark this OAuth client as an AI-powered agent in Google Auth Platform."
+          note={`OAuth callback URL: ${data.googleDriveCallbackUrl}. Google MCP endpoint: https://drivemcp.googleapis.com/mcp/v1self. ProEngram requests drive.readonly, a restricted scope. External/public use requires Google scope verification and may require a security assessment; Google documents an exception for apps used only within the developer's own organization.`}
           ready={data.googleDriveReady}
           title="Google Drive OAuth setup"
           variables={[
@@ -152,6 +152,25 @@ export default async function ConnectionDetailPage({
             "GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY",
           ]}
         />
+        <EnvironmentSetupCard
+          description="Google Model Armor screens live Google Drive text before the assistant MCP endpoint returns it. If configuration is missing or screening fails, the assistant will not receive Drive content."
+          note="This integration exchanges Vercel OIDC for short-lived Google Cloud credentials. Do not create or upload a service-account key file. Configure a regional Model Armor template with prompt-injection and jailbreak detection enabled. Ready means all required variable names are present; successful use also requires valid GCP IAM bindings and a working template."
+          ready={data.googleDriveModelArmorReady}
+          title="Assistant content screening"
+          variables={[
+            "GOOGLE_DRIVE_MODEL_ARMOR_PROJECT_ID",
+            "GOOGLE_DRIVE_MODEL_ARMOR_PROJECT_NUMBER",
+            "GOOGLE_DRIVE_MODEL_ARMOR_POOL_ID",
+            "GOOGLE_DRIVE_MODEL_ARMOR_PROVIDER_ID",
+            "GOOGLE_DRIVE_MODEL_ARMOR_SERVICE_ACCOUNT",
+            "GOOGLE_DRIVE_MODEL_ARMOR_LOCATION",
+            "GOOGLE_DRIVE_MODEL_ARMOR_TEMPLATE_ID",
+          ]}
+        />
+        <p className="metric-note">
+          Setup guides: <a href="https://vercel.com/docs/oidc/gcp">Vercel OIDC for Google Cloud</a>{" "}
+          and <a href="https://docs.cloud.google.com/model-armor">Google Cloud Model Armor</a>.
+        </p>
         {!data.databaseReady ? (
           <Alert tone="warning">
             Configure the Nanogres runtime connection before connecting Google Drive.{" "}

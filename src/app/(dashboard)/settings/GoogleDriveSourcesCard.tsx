@@ -5,9 +5,9 @@ import {
   addGoogleDriveSourceAction,
   disconnectGoogleDriveAction,
   removeGoogleDriveSourceAction,
-  syncGoogleDriveAction,
 } from "./actions";
-import { ConnectionStatusList, InlineActionForm, RemoveSourceAction } from "./ConnectionPrimitives";
+import { ConfirmedActionForm } from "./ConfirmedActionForm";
+import { ConnectionStatusList } from "./ConnectionPrimitives";
 import type { GoogleDriveSettingsData } from "./load-settings-data";
 
 function folderDisplayPath(
@@ -35,7 +35,6 @@ export function GoogleDriveSourcesCard({
 }) {
   const {
     canManageSources,
-    canSyncSources,
     googleDriveReady,
     databaseReady,
     googleDriveAccount,
@@ -44,6 +43,7 @@ export function GoogleDriveSourcesCard({
     googleDriveFolders,
     googleDriveListingError,
   } = data;
+  const activeSourceCount = googleDriveSources.filter((source) => source.status === "active").length;
 
   return (
     <Card className="connection-card">
@@ -58,19 +58,32 @@ export function GoogleDriveSourcesCard({
       </Badge>
       <h2>Google Drive sources for {organizationName}</h2>
       <p>
-        Connect one admin-managed Google account, then select Shared Drives or folders to index for
-        this organization. Supported files are Docs, Sheets, Slides, and text-based PDFs.
+        Connect an organization Google account and choose Shared Drives or folders that ProEngram
+        can search live through Google&apos;s Drive MCP server.
       </p>
       <p className="metric-note">
-        Everyone with <code>brain:read</code> can read every selected item, even if their own Google
-        account would not have access. Select only content approved for the whole company.
+        ProEngram stores the encrypted OAuth authorization and your selected source IDs. It does not
+        sync, cache, or save Drive file contents, search snippets, embeddings, or revision copies.
+        Requested files are read during the request, screened with Google Model Armor, and returned
+        to the connected assistant.
+      </p>
+      <p className="metric-note">
+        Google&apos;s <a href="https://developers.google.com/terms/api-services-user-data-policy">User Data Policy</a>,
+        including Limited Use, applies. Read the{" "}
+        <Link href="/privacy">ProEngram privacy policy</Link>.
+      </p>
+      <p className="metric-note">
+        Everyone with <code>brain:read</code> can search the sources selected here, even if their
+        personal Google account cannot open the original files. Select only content approved for
+        sharing with your organization. Model Armor must be configured before assistants can receive
+        Drive text.
       </p>
       <p className="connection-status">
         {googleDriveReady
           ? googleDriveAccount
-            ? `${googleDriveAccount.email} · ${googleDriveSources.filter((source) => source.status === "active").length} active Shared Drives`
-            : "Configure the Google OAuth client credentials and token encryption key"
-          : "Set GOOGLE_DRIVE_OAUTH_CLIENT_ID, GOOGLE_DRIVE_OAUTH_CLIENT_SECRET, and GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY"}
+            ? `${googleDriveAccount.email} · ${activeSourceCount} live-search sources`
+            : "Configure the Google OAuth client credentials and token encryption key."
+          : "Set GOOGLE_DRIVE_OAUTH_CLIENT_ID, GOOGLE_DRIVE_OAUTH_CLIENT_SECRET, and GOOGLE_DRIVE_TOKEN_ENCRYPTION_KEY."}
       </p>
 
       {canManageSources && googleDriveReady && databaseReady ? (
@@ -79,11 +92,11 @@ export function GoogleDriveSourcesCard({
             {googleDriveAccount ? "Reconnect Google account" : "Connect Google account"}
           </Link>
           {googleDriveAccount ? (
-            <form action={disconnectGoogleDriveAction}>
-              <button className="text-link" type="submit">
-                Disconnect account
-              </button>
-            </form>
+            <ConfirmedActionForm
+              action={disconnectGoogleDriveAction}
+              confirmation="Disconnect Google Drive? ProEngram will revoke its Google authorization and remove the selected source settings. The original Drive files will not be changed."
+              label="Disconnect Google Drive"
+            />
           ) : null}
         </div>
       ) : null}
@@ -126,7 +139,7 @@ export function GoogleDriveSourcesCard({
                         type="radio"
                         value="drive"
                       />
-                      <span>Index the entire Shared Drive</span>
+                      <span>Search the entire Shared Drive</span>
                     </label>
                     <label className="choice-row">
                       <input
@@ -135,7 +148,7 @@ export function GoogleDriveSourcesCard({
                         type="radio"
                         value="folders"
                       />
-                      <span>Index only selected folders and their subfolders</span>
+                      <span>Search selected folders and their subfolders</span>
                     </label>
                     {folders.length ? (
                       <div className="status-list">
@@ -149,15 +162,23 @@ export function GoogleDriveSourcesCard({
                               type="checkbox"
                               value={folder.id}
                             />
-                            <span>{folderDisplayPath(folder.id, folders)}</span>
+                            <span>{folderDisplayPath(folder.id, driveFolders)}</span>
                           </label>
                         ))}
                       </div>
                     ) : (
                       <p className="metric-note">No folders were returned for this Shared Drive.</p>
                     )}
+                    <label className="choice-row">
+                      <input name="sharingConsent" required type="checkbox" />
+                      <span>
+                        I confirm I have permission to let ProEngram search this scope on demand
+                        and share requested results with members who have <code>brain:read</code>.
+                        Drive content is processed for the request and is not stored by ProEngram.
+                      </span>
+                    </label>
                     <button className="pf-button pf-button-secondary" type="submit">
-                      {existingSource ? "Save scope and sync" : "Add Shared Drive"}
+                      {existingSource ? "Save live-search scope" : "Add live-search source"}
                     </button>
                   </form>
                 );
@@ -185,35 +206,23 @@ export function GoogleDriveSourcesCard({
                       )
                       .join(" · ")
                   : "Entire Shared Drive"}
-                {source.lastSyncedAt
-                  ? ` · Synced ${new Date(source.lastSyncedAt).toLocaleDateString()}`
-                  : " · Sync pending"}
-                {source.syncPending ? " · Sync queued" : ""}
-                {source.lastSyncStatus === "failed" ? " · Last sync failed" : ""}
-                {` · ${source.indexedCount} indexed · ${source.skippedCount} skipped · ${source.errorCount} errors`}
               </span>
             </span>
             <div className="connection-row-actions">
               <Badge tone={source.status === "active" ? "success" : "warning"}>
                 {source.status === "active"
-                  ? "Active"
+                  ? "Live search enabled"
                   : source.status === "needs_auth"
                     ? "Reconnect account"
                     : "Disabled"}
               </Badge>
-              {source.status === "active" && canSyncSources ? (
-                <InlineActionForm
-                  action={syncGoogleDriveAction}
-                  fieldName="sourceId"
-                  label="Sync"
-                  value={source.id}
-                />
-              ) : null}
               {canManageSources ? (
-                <RemoveSourceAction
+                <ConfirmedActionForm
                   action={removeGoogleDriveSourceAction}
-                  label="Disconnect"
-                  sourceId={source.id}
+                  confirmation="Remove this source from live search? ProEngram will remove the saved source settings. The original Google Drive files will not be changed."
+                  fieldName="sourceId"
+                  label="Remove source"
+                  value={source.id}
                 />
               ) : null}
             </div>

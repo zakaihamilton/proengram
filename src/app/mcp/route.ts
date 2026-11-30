@@ -54,7 +54,11 @@ async function handle(request: Request): Promise<Response> {
   try {
     const principal = await authenticateMcpRequest(request);
     await authorizeMcpToolCalls(request, principal);
-    const response = await handleMcpRequest(request, principal);
+    const vercelOidcToken =
+      request.headers.get("x-vercel-oidc-token")?.trim() ||
+      process.env.VERCEL_OIDC_TOKEN?.trim() ||
+      null;
+    const response = await handleMcpRequest(request, principal, vercelOidcToken);
     return withCors(response, origin);
   } catch (error) {
     if (error instanceof McpAuthError) {

@@ -9,6 +9,7 @@ import {
   searchBrainItems,
 } from "@/lib/db/brain";
 import { isDatabaseConfigured } from "@/lib/db/pool";
+import { searchGoogleDriveDocuments } from "@/lib/google-drive/connections";
 import { createKnowledgeSearchEmbedding } from "@/lib/knowledge/search-embedding";
 
 const kinds: Array<{ value: BrainItemKind; label: string }> = [
@@ -72,19 +73,79 @@ export default async function KnowledgePage({
   let items = [] as Awaited<ReturnType<typeof searchBrainItems>>;
   let sources: Array<{ id: string; label: string }> = [];
   let error = false;
+  let driveSearchError = false;
   if (isDatabaseConfigured()) {
     try {
       const searchEmbedding = query ? await createKnowledgeSearchEmbedding(query) : {};
-      [items, sources] = await Promise.all([
-        searchBrainItems(
-          identity.organization.organizationId,
-          query,
-          30,
-          canReadPolicies ? undefined : "sentry8_policy",
-          { ...filters, ...searchEmbedding },
-        ),
+      const [localItems, loadedSources] = await Promise.all([
+        filters.kind === "google_drive_document"
+          ? Promise.resolve([])
+          : searchBrainItems(
+              identity.organization.organizationId,
+              query,
+              30,
+              canReadPolicies ? undefined : "sentry8_policy",
+              {
+                ...filters,
+                excludeKinds: ["google_drive_document"],
+                ...searchEmbedding,
+              },
+            ),
         listKnowledgeSearchSources(identity.organization.organizationId),
       ]);
+      items = localItems;
+      sources = loadedSources;
+      if (query && (!filters.kind || filters.kind === "google_drive_document")) {
+        try {
+          const driveResults = await searchGoogleDriveDocuments({
+            organizationId: identity.organization.organizationId,
+            query,
+            limit: 30,
+            sourceId: filters.sourceId,
+            dateFrom: filters.dateFrom,
+            dateTo: filters.dateTo,
+            sortBy: filters.sortBy,
+            projectName: filters.projectName,
+            ownerSubjectId: filters.ownerSubjectId,
+            syncStatus: filters.syncStatus,
+          });
+          items = [
+            ...items,
+            ...driveResults.map((result) => ({
+              id: result.id,
+              sourceId: result.sourceId,
+              kind: "google_drive_document" as const,
+              title: result.title,
+              markdown: result.excerpt,
+              sourceUrl: result.sourceUrl,
+              sourceRevision: null,
+              sourceModifiedAt: result.sourceModifiedAt,
+              ownerSubjectId: null,
+              updatedAt: result.updatedAt,
+              occurredAt: null,
+              projectName: null,
+              citations: [],
+              matchExcerpt: result.excerpt,
+              matchLocator: result.sourceName,
+              matchVersionId: null,
+              matchVersionObservedAt: null,
+              matchSourceRevision: null,
+              isHistoricalMatch: false,
+            })),
+          ];
+          if (filters.sortBy === "newest" || filters.sortBy === "oldest") {
+            items.sort((left, right) => {
+              const difference =
+                new Date(left.sourceModifiedAt ?? left.updatedAt).getTime() -
+                new Date(right.sourceModifiedAt ?? right.updatedAt).getTime();
+              return filters.sortBy === "newest" ? -difference : difference;
+            });
+          }
+          items = items.slice(0, 30);
+        } catch {
+          driveSearchError = true;
+        }
+      }
     } catch {
       error = true;
     }
@@ -95,7 +156,7 @@ export default async function KnowledgePage({
       <PageHeader
         eyebrow="LIBRARY"
         title="Knowledge"
-        description="Search company documents, decisions, project history, saved answers, and imported policy snapshots."
+        description="Search company documents, decisions, project history, saved answers, and policy snapshots. Google Drive is searched live and is not stored in ProEngram."
         actions={
           <Link className="pf-button pf-button-secondary" href="/saved/new">
             Save an answer
@@ -211,6 +272,12 @@ export default async function KnowledgePage({
         <Alert tone="warning">
           The library could not be read. Check the Nanogres connection and apply the database
           migration.
+        </Alert>
+      ) : null}
+      {driveSearchError ? (
+        <Alert tone="warning">
+          Google Drive live search could not complete. Other company knowledge results are still
+          available.
         </Alert>
       ) : null}
       {!isDatabaseConfigured() ? (
