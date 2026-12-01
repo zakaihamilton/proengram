@@ -32,7 +32,7 @@
     "@modelcontextprotocol/sdk": "1.32.1",
     "jose": "^6.2.17",
     "next": "^16.4.6",
-    "panel-frame-ui": "^0.2.5",
+    "panel-frame-ui": "^0.2.7",
     "pg": "^8.21.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
