@@ -888,3 +888,17 @@
     display: none;
   }
 }
+
+@media (max-width: 360px) {
+  .welcome-header {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 0;
+  }
+
+  .welcome-nav {
+    flex: 0 0 100%;
+    justify-content: space-between;
+    min-width: 0;
+  }
+}
