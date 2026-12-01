@@ -2,7 +2,7 @@ import "server-only";
 
 const DRIVE_API_ROOT = "https://www.googleapis.com/drive/v3";
 
-export class GoogleDriveApiError extends Error {
+class GoogleDriveApiError extends Error {
   constructor(
     message: string,
     readonly status: number,

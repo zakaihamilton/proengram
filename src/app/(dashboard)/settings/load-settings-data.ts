@@ -190,6 +190,5 @@ export async function loadGoogleDriveSettingsData(identity: ProEngramIdentity) {
   };
 }
 
-export type SettingsOverviewData = Awaited<ReturnType<typeof loadSettingsOverviewData>>;
 export type GitHubSettingsData = Awaited<ReturnType<typeof loadGitHubSettingsData>>;
 export type GoogleDriveSettingsData = Awaited<ReturnType<typeof loadGoogleDriveSettingsData>>;
