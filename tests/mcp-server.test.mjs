@@ -59,6 +59,7 @@ const VIRTUAL_MOCKS = {
     }
   `,
   "@/lib/db/brain": `
+    export async function writeActivity() {}
     export async function searchBrainItems(orgId, query, limit, excludeKind, filters) {
       globalThis.__mcpTestMock.searchCalls.push({ orgId, query, limit, excludeKind, filters });
       return globalThis.__mcpTestMock.brainItems.filter(

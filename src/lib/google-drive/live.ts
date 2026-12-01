@@ -8,12 +8,12 @@ import { getGoogleDriveSource, listGoogleDriveSources, type GoogleDriveSource } 
 const DRIVE_REFERENCE_PREFIX = "gdrive:";
 const DRIVE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
 
-export type GoogleDriveDocumentReference = {
+type GoogleDriveDocumentReference = {
   sourceId: string;
   fileId: string;
 };
 
-export type GoogleDriveLiveSearchResult = {
+type GoogleDriveLiveSearchResult = {
   id: string;
   sourceId: string;
   kind: "google_drive_document";
@@ -75,7 +75,7 @@ function isoTimestamp(value: GoogleMcpSearchFile["modifiedTime"]): string | null
   return null;
 }
 
-export function createGoogleDriveDocumentReference(sourceId: string, fileId: string): string {
+function createGoogleDriveDocumentReference(sourceId: string, fileId: string): string {
   return `${DRIVE_REFERENCE_PREFIX}${sourceId}:${Buffer.from(fileId).toString("base64url")}`;
 }
 

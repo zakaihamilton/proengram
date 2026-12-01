@@ -30,11 +30,9 @@
   "dependencies": {
     "@huggingface/transformers": "3.8.1",
     "@modelcontextprotocol/sdk": "1.32.1",
-    "exceljs": "4.4.0",
     "jose": "^6.2.17",
     "next": "^16.4.6",
     "panel-frame-ui": "^0.2.5",
-    "pdfjs-dist": "6.5.438",
     "pg": "^8.21.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
