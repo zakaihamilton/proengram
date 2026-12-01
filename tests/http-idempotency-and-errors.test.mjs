@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  InMemoryIdempotencyStore,
-  withIdempotency,
-} from "../src/lib/http/idempotency.ts";
+import { InMemoryIdempotencyStore, withIdempotency } from "../src/lib/http/idempotency.ts";
 import {
   createProblemDetails,
   createProblemResponse,
@@ -80,8 +77,16 @@ test("withIdempotency passes through without header or on non-mutating methods",
     return new Response(JSON.stringify({ calls }), { status: 200 });
   };
 
-  const r1 = await withIdempotency(new Request("https://example.test/api/items", { method: "POST" }), handler, { store });
-  const r2 = await withIdempotency(new Request("https://example.test/api/items", { method: "POST" }), handler, { store });
+  const r1 = await withIdempotency(
+    new Request("https://example.test/api/items", { method: "POST" }),
+    handler,
+    { store },
+  );
+  const r2 = await withIdempotency(
+    new Request("https://example.test/api/items", { method: "POST" }),
+    handler,
+    { store },
+  );
   assert.equal(r1.headers.get("Idempotency-Replayed"), null);
   assert.equal(r2.headers.get("Idempotency-Replayed"), null);
   assert.equal(calls, 2);

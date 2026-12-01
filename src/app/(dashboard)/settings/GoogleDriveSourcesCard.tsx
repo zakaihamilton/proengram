@@ -43,7 +43,9 @@ export function GoogleDriveSourcesCard({
     googleDriveFolders,
     googleDriveListingError,
   } = data;
-  const activeSourceCount = googleDriveSources.filter((source) => source.status === "active").length;
+  const activeSourceCount = googleDriveSources.filter(
+    (source) => source.status === "active",
+  ).length;
 
   return (
     <Card className="connection-card">
@@ -68,8 +70,11 @@ export function GoogleDriveSourcesCard({
         request; ProEngram does not send Drive text to an additional screening service.
       </p>
       <p className="metric-note">
-        Google&apos;s <a href="https://developers.google.com/terms/api-services-user-data-policy">User Data Policy</a>,
-        including Limited Use, applies. Read the{" "}
+        Google&apos;s{" "}
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">
+          User Data Policy
+        </a>
+        , including Limited Use, applies. Read the{" "}
         <Link href="/privacy">ProEngram privacy policy</Link>.
       </p>
       <p className="metric-note">
@@ -171,9 +176,9 @@ export function GoogleDriveSourcesCard({
                     <label className="choice-row">
                       <input name="sharingConsent" required type="checkbox" />
                       <span>
-                        I confirm I have permission to let ProEngram search this scope on demand
-                        and share requested results with members who have <code>brain:read</code>.
-                        Drive content is processed for the request and is not stored by ProEngram.
+                        I confirm I have permission to let ProEngram search this scope on demand and
+                        share requested results with members who have <code>brain:read</code>. Drive
+                        content is processed for the request and is not stored by ProEngram.
                       </span>
                     </label>
                     <button className="pf-button pf-button-secondary" type="submit">

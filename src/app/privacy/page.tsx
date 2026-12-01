@@ -37,8 +37,8 @@ export default function PrivacyPage() {
               references; saved answers and citations that a user chooses to share; and policy
               snapshots imported by the organization. For Google Drive, ProEngram stores the
               connected account email, encrypted OAuth tokens, selected Shared Drive names and
-              identifiers, and selected folder identifiers. File metadata and contents are
-              retrieved live and are not persisted.
+              identifiers, and selected folder identifiers. File metadata and contents are retrieved
+              live and are not persisted.
             </p>
             <p>
               When a user searches or opens a Google Drive result, ProEngram sends the request to
@@ -62,11 +62,11 @@ export default function PrivacyPage() {
             <h2>How information is used and shared</h2>
             <p>
               Information is used to search shared knowledge, return company-approved policy
-              context, save answers, sync repository documents, search selected Google Drive
-              sources live, and propose edits as GitHub pull requests. ProEngram stores indexed
-              GitHub document text, revision history, source references, and search chunks and
-              vectors in a Nanogres-managed PostgreSQL database. Google Drive file content and
-              revision text remain in Google Drive and are requested live when needed.
+              context, save answers, sync repository documents, search selected Google Drive sources
+              live, and propose edits as GitHub pull requests. ProEngram stores indexed GitHub
+              document text, revision history, source references, and search chunks and vectors in a
+              Nanogres-managed PostgreSQL database. Google Drive file content and revision text
+              remain in Google Drive and are requested live when needed.
             </p>
             <p>
               Vercel hosts the dashboard and service endpoints. Perminister handles identity and
@@ -80,7 +80,8 @@ export default function PrivacyPage() {
             </p>
             <p>
               Access to workspace information is controlled by organization permissions. Selected
-              Google Drive sources can be searched by organization members with <code>brain:read</code>
+              Google Drive sources can be searched by organization members with{" "}
+              <code>brain:read</code>
               access, even when their own Google account would not have access to the original file.
               A proposed repository edit is visible to people who can access the corresponding
               GitHub pull request. ProEngram does not use Google Drive data for advertising, sell
@@ -122,18 +123,18 @@ export default function PrivacyPage() {
           <section>
             <h2>Retention and control</h2>
             <p>
-              When an administrator removes a Google Drive source, ProEngram deletes that source&apos;s
-              saved scope settings. When they disconnect the account, ProEngram deletes all selected
-              source settings and the encrypted authorization, then revokes the Google authorization
-              when possible. This does not delete or change files in Google Drive. The current live
-              connector does not store file contents. If content created by an older Drive sync
-              exists, reconnecting, changing a source, or disconnecting purges it from the active
-              database. Provider-managed backups may retain old database data until it expires under
-              the provider&apos;s backup policy. If Google rejects a refresh token as expired or
-              revoked, ProEngram removes the local connection and selected source settings when it
-              processes that failure.
-              Minimal connection and source-management activity records may remain for security and
-              administration; they do not contain document contents. Members with <code>brain:read</code>
+              When an administrator removes a Google Drive source, ProEngram deletes that
+              source&apos;s saved scope settings. When they disconnect the account, ProEngram
+              deletes all selected source settings and the encrypted authorization, then revokes the
+              Google authorization when possible. This does not delete or change files in Google
+              Drive. The current live connector does not store file contents. If content created by
+              an older Drive sync exists, reconnecting, changing a source, or disconnecting purges
+              it from the active database. Provider-managed backups may retain old database data
+              until it expires under the provider&apos;s backup policy. If Google rejects a refresh
+              token as expired or revoked, ProEngram removes the local connection and selected
+              source settings when it processes that failure. Minimal connection and
+              source-management activity records may remain for security and administration; they do
+              not contain document contents. Members with <code>brain:read</code>
               can use live Drive search from the{" "}
               <Link href="/settings/connections/google-drive">Google Drive connection page</Link>.
             </p>

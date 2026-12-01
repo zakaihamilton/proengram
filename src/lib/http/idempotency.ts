@@ -140,8 +140,7 @@ export async function withIdempotency(
   const store = options.store ?? defaultStore;
   const now = options.now ?? (() => Date.now());
   const ttlMs =
-    options.ttlMs ??
-    (store instanceof InMemoryIdempotencyStore ? store.ttlMs : DEFAULT_TTL_MS);
+    options.ttlMs ?? (store instanceof InMemoryIdempotencyStore ? store.ttlMs : DEFAULT_TTL_MS);
 
   const cached = await store.get(scopedKey);
   if (cached) {

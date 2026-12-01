@@ -139,7 +139,7 @@ export async function syncGitHubAction(formData: FormData): Promise<void> {
 export async function addGoogleDriveSourceAction(formData: FormData): Promise<void> {
   const identity = await requireActionIdentity("source:manage");
   if (formData.get("sharingConsent") !== "on") {
-    redirect(GOOGLE_DRIVE_SETTINGS_PATH + "?googleDriveSource=consentRequired");
+    redirect(`${GOOGLE_DRIVE_SETTINGS_PATH}?googleDriveSource=consentRequired`);
   }
   const scope = String(formData.get("scope") ?? "folders");
   const selectedFolderIds = scope === "drive" ? [] : formData.getAll("folderId").map(String);

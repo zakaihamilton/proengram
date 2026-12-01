@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ThemeControl } from "panel-frame-ui";
+import { ProductSwitcher, ThemeControl } from "panel-frame-ui";
 import "./welcome.css";
 import { redirect } from "next/navigation";
 import { BrandMark } from "@/components/brand";
 import { WelcomeReveal } from "@/components/welcome-reveal";
+import { SUITE_PRODUCTS, SUITE_PRODUCT_LINKS_DISABLED } from "@/lib/suite-products";
 import { getDashboardIdentity } from "@/lib/auth/session";
 import appIcon from "./icon.png";
 
@@ -77,6 +78,12 @@ export default async function HomePage() {
             <span>ProEngram</span>
           </Link>
           <nav aria-label="Main navigation" className="welcome-nav">
+            <ProductSwitcher
+              className="pf-product-switcher-public"
+              currentProductId="proengram"
+              disabled={SUITE_PRODUCT_LINKS_DISABLED}
+              products={SUITE_PRODUCTS}
+            />
             <a className="welcome-nav-link" href="#how-it-works">
               How it works
             </a>

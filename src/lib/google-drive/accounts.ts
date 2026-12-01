@@ -297,10 +297,9 @@ export async function disconnectGoogleDriveAccount(input: {
         [input.organizationId, account.id],
       );
     }
-    await client.query(
-      `DELETE FROM google_drive_accounts WHERE organization_id = $1`,
-      [input.organizationId],
-    );
+    await client.query(`DELETE FROM google_drive_accounts WHERE organization_id = $1`, [
+      input.organizationId,
+    ]);
     await writeActivity(client, {
       id: randomUUID(),
       organizationId: input.organizationId,

@@ -33,10 +33,7 @@ import {
   withToolErrors,
 } from "../tool-helpers";
 
-export function registerKnowledgeTools(
-  server: McpServer,
-  principal: McpPrincipal,
-): void {
+export function registerKnowledgeTools(server: McpServer, principal: McpPrincipal): void {
   server.registerTool(
     "list_organizations",
     {
@@ -192,7 +189,6 @@ export function registerKnowledgeTools(
           updatedAt: item.updatedAt,
           matchedVersion: null,
         }));
-        const googleDriveResults = liveDriveResults;
         const combined = [...results, ...liveDriveResults];
         if (sortBy === "newest" || sortBy === "oldest") {
           combined.sort((left, right) => {
@@ -250,11 +246,7 @@ export function registerKnowledgeTools(
             true,
           );
         }
-        const history = await getBrainItemHistory(
-          organization.organizationId,
-          id,
-          limit ?? 20,
-        );
+        const history = await getBrainItemHistory(organization.organizationId, id, limit ?? 20);
         return textResult({ id, title: item.title, history });
       }),
   );
@@ -339,12 +331,17 @@ export function registerKnowledgeTools(
           };
           return textResult(content);
         }
-        return readKnowledgeItem(principal, id, organizationId, async (item, resolvedOrganizationId) => {
-          if (!versionId) return item;
-          const version = await getBrainItemVersion(resolvedOrganizationId, id, versionId);
-          if (!version) throw new Error("That knowledge revision was not found.");
-          return { ...item, matchedVersion: version };
-        });
+        return readKnowledgeItem(
+          principal,
+          id,
+          organizationId,
+          async (item, resolvedOrganizationId) => {
+            if (!versionId) return item;
+            const version = await getBrainItemVersion(resolvedOrganizationId, id, versionId);
+            if (!version) throw new Error("That knowledge revision was not found.");
+            return { ...item, matchedVersion: version };
+          },
+        );
       }),
   );
 

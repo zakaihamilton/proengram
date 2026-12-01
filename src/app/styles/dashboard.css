@@ -357,10 +357,6 @@
 .settings-connection-card .settings-connection-detail {
   color: var(--ink-soft);
 }
-.settings-connection-card > .text-link {
-  margin-top: auto;
-  padding-top: 4px;
-}
 .connection-detail-back {
   display: inline-block;
   margin-bottom: 14px;
@@ -386,9 +382,6 @@
 .connection-card h2 {
   margin: 12px 0 6px;
   font-size: 14px;
-}
-.connection-detail-card .settings-connection-heading h2 {
-  margin: 0;
 }
 .settings-connection-card h2 {
   margin: 0;
@@ -454,6 +447,10 @@
   font-size: 12px;
   font-weight: 650;
   text-decoration: none;
+}
+.settings-connection-card > .text-link {
+  margin-top: auto;
+  padding-top: 4px;
 }
 .text-link:hover {
   text-decoration: underline;

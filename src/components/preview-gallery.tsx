@@ -1,7 +1,16 @@
 "use client";
 
-import { Badge, Card, DashboardShell, EmptyState, PageHeader, ThemeControl } from "panel-frame-ui";
+import {
+  Badge,
+  Card,
+  DashboardShell,
+  EmptyState,
+  PageHeader,
+  ProductSwitcher,
+  ThemeControl,
+} from "panel-frame-ui";
 import { useState } from "react";
+import { SUITE_PRODUCTS, SUITE_PRODUCT_LINKS_DISABLED } from "@/lib/suite-products";
 import { PreviewDropdown, PreviewToolbar } from "ui-preview-kit";
 import { BrandMark } from "./brand";
 
@@ -81,6 +90,13 @@ export function PreviewGallery() {
           <span className="pf-brand proengram-brand">
             <BrandMark /> ProEngram
           </span>
+        }
+        productSwitcher={
+          <ProductSwitcher
+            currentProductId="proengram"
+            disabled={SUITE_PRODUCT_LINKS_DISABLED}
+            products={SUITE_PRODUCTS}
+          />
         }
         sidebarContext={
           <div className="workspace-context">

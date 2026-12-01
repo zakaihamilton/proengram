@@ -186,7 +186,7 @@ importers:
         version: 16.4.6(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       panel-frame-ui:
         specifier: ^0.2.5
-        version: 0.2.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.2.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       pdfjs-dist:
         specifier: 6.5.438
         version: 6.5.438
@@ -2068,8 +2068,8 @@ packages:
   pako@1.0.11:
     resolution: {integrity: sha512-4hLB8Py4zZce5s4yd9XzopqwVv/yGNhV1Bl8NTmCq1763HeK2+EwVTv+leGeL13Dnh2wfbqowVPXCIO0z4taYw==}
 
-  panel-frame-ui@0.2.5:
-    resolution: {integrity: sha512-m9k0gHqQIP0dcLNsuHQVsWzVcPstW2fJ3iqVakZmHpu+iw5dYv2NgTCOlbHYqNLmDfiu/MtC60LmwZxa0cAaOg==}
+  panel-frame-ui@0.2.6:
+    resolution: {integrity: sha512-XXRhyi28g/S++s2Y9VTxjEA9pe7V2WD036EVSyVH5OKrSpMYp/4esbbu56fZoVGH4q1CbfIS/Go/NcJeP/Y0sg==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
       react: '>=19.0.0 <20.0.0'
@@ -4369,7 +4369,7 @@ snapshots:
 
   pako@1.0.11: {}
 
-  panel-frame-ui@0.2.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  panel-frame-ui@0.2.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

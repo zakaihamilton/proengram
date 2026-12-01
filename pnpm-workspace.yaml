@@ -1,3 +1,5 @@
+minimumReleaseAgeExclude:
+  - panel-frame-ui@0.2.6
 allowBuilds:
   cpu-features: true
   onnxruntime-node: true
