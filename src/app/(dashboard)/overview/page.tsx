@@ -24,7 +24,9 @@ export default async function OverviewPage() {
       ]);
       overview = loadedOverview;
       githubSourceReady = githubSources.some((source) => source.status === "active");
-      googleDriveSourceCount = googleDriveSources.filter((source) => source.status === "active").length;
+      googleDriveSourceCount = googleDriveSources.filter(
+        (source) => source.status === "active",
+      ).length;
       googleDriveSourceReady = googleDriveSourceCount > 0;
     } catch {
       storageError = true;

@@ -8,12 +8,12 @@ import { getGoogleDriveSource, listGoogleDriveSources, type GoogleDriveSource } 
 const DRIVE_REFERENCE_PREFIX = "gdrive:";
 const DRIVE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
 
-export type GoogleDriveDocumentReference = {
+type GoogleDriveDocumentReference = {
   sourceId: string;
   fileId: string;
 };
 
-export type GoogleDriveLiveSearchResult = {
+type GoogleDriveLiveSearchResult = {
   id: string;
   sourceId: string;
   kind: "google_drive_document";
@@ -75,10 +75,7 @@ function isoTimestamp(value: GoogleMcpSearchFile["modifiedTime"]): string | null
   return null;
 }
 
-export function createGoogleDriveDocumentReference(
-  sourceId: string,
-  fileId: string,
-): string {
+function createGoogleDriveDocumentReference(sourceId: string, fileId: string): string {
   return `${DRIVE_REFERENCE_PREFIX}${sourceId}:${Buffer.from(fileId).toString("base64url")}`;
 }
 
@@ -97,15 +94,16 @@ export function parseGoogleDriveDocumentReference(
   }
 }
 
-function sourceQuery(source: GoogleDriveSource, input: {
-  query: string;
-  dateFrom?: string;
-  dateTo?: string;
-}): string {
+function sourceQuery(
+  source: GoogleDriveSource,
+  input: {
+    query: string;
+    dateFrom?: string;
+    dateTo?: string;
+  },
+): string {
   const folders = source.selectedFolderIds.length ? source.selectedFolderIds : [source.driveId];
-  const folderScope = folders
-    .map((id) => `'${escapeQueryValue(id)}' in ancestors`)
-    .join(" or ");
+  const folderScope = folders.map((id) => `'${escapeQueryValue(id)}' in ancestors`).join(" or ");
   const clauses = [
     `(${folderScope})`,
     `fullText contains '${escapeQueryValue(input.query.trim())}'`,
@@ -170,7 +168,8 @@ export async function searchGoogleDriveDocuments(input: {
   const unique = new Map<string, GoogleDriveLiveSearchResult>();
   for (const { source, files } of responses) {
     for (const file of files) {
-      if (!file.id || !file.title || file.mimeType === "application/vnd.google-apps.folder") continue;
+      if (!file.id || !file.title || file.mimeType === "application/vnd.google-apps.folder")
+        continue;
       if (file.sharedDriveId && file.sharedDriveId !== source.driveId) continue;
       const modifiedAt = isoTimestamp(file.modifiedTime);
       if (input.dateFrom && (!modifiedAt || modifiedAt.slice(0, 10) < input.dateFrom)) continue;
@@ -221,9 +220,10 @@ async function getScopedFile(
     const parentId: string | undefined = file.parents[0];
     if (!parentId || parentId === source.driveId || visited.has(parentId)) return null;
     visited.add(parentId);
-    const parentFile: GoogleDriveFile | null = await getGoogleDriveFile(accessToken, parentId).catch(
-      () => null,
-    );
+    const parentFile: GoogleDriveFile | null = await getGoogleDriveFile(
+      accessToken,
+      parentId,
+    ).catch(() => null);
     if (!parentFile || parentFile.driveId !== source.driveId) return null;
     file = parentFile;
   }
@@ -268,14 +268,16 @@ export async function listGoogleDriveDocumentRevisions(input: {
   organizationId: string;
   sourceId: string;
   fileId: string;
-}): Promise<Array<{
-  id: string;
-  mimeType: string | null;
-  modifiedTime: string | null;
-  lastModifyingUserName: string | null;
-  pinned: boolean;
-  canDownload: boolean;
-}>> {
+}): Promise<
+  Array<{
+    id: string;
+    mimeType: string | null;
+    modifiedTime: string | null;
+    lastModifyingUserName: string | null;
+    pinned: boolean;
+    canDownload: boolean;
+  }>
+> {
   const scoped = await getScopedFile(input.organizationId, input.sourceId, input.fileId);
   if (!scoped) return [];
   const result = await callGoogleDriveMcpTool<{ revisions?: GoogleMcpRevision[] }>(
@@ -285,14 +287,16 @@ export async function listGoogleDriveDocumentRevisions(input: {
   );
   return (result.revisions ?? []).flatMap((revision) =>
     revision.id
-      ? [{
-          id: revision.id,
-          mimeType: revision.mimeType ?? null,
-          modifiedTime: revision.modifiedTime ?? null,
-          lastModifyingUserName: revision.lastModifyingUserName ?? null,
-          pinned: revision.pinned === true,
-          canDownload: revision.canDownload === true,
-        }]
+      ? [
+          {
+            id: revision.id,
+            mimeType: revision.mimeType ?? null,
+            modifiedTime: revision.modifiedTime ?? null,
+            lastModifyingUserName: revision.lastModifyingUserName ?? null,
+            pinned: revision.pinned === true,
+            canDownload: revision.canDownload === true,
+          },
+        ]
       : [],
   );
 }
