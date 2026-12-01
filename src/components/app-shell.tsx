@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ContextSwitcher, DashboardShell, ProductSwitcher, ThemeControl } from "panel-frame-ui";
+import { ContextSwitcher, DashboardShell, ThemeControl } from "panel-frame-ui";
 import type { ReactNode } from "react";
 import { selectOrganizationAction } from "@/app/(dashboard)/organization-actions";
 import { BrandMark } from "./brand";
-import { SUITE_PRODUCTS, SUITE_PRODUCT_LINKS_DISABLED } from "@/lib/suite-products";
 
 const links = [
   {
@@ -85,13 +84,6 @@ export function AppShell({
           <BrandMark />
           <span>ProEngram</span>
         </Link>
-      }
-      productSwitcher={
-        <ProductSwitcher
-          currentProductId="proengram"
-          disabled={SUITE_PRODUCT_LINKS_DISABLED}
-          products={SUITE_PRODUCTS}
-        />
       }
       sidebarContext={
         <div className="workspace-context">
