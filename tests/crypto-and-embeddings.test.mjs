@@ -156,14 +156,14 @@ test("decryptToken rejects tampered payloads, invalid formats, and wrong keys", 
   assert.throws(() => decryptToken(`${encrypted}.extra`, ENV_KEY, "GitHub"), /invalid/);
   assert.throws(() => decryptToken("v1.only.two", ENV_KEY, "GitHub"), /invalid/);
 
-  // Flip a character in the ciphertext or auth tag
-  const tamperedTag = `${parts[2].slice(0, -1)}${parts[2].endsWith("A") ? "B" : "A"}`;
+  // Flip the first character in the auth tag or ciphertext (last char can hold padding bits)
+  const tamperedTag = `${parts[2].startsWith("A") ? "B" : "A"}${parts[2].slice(1)}`;
   assert.throws(
     () => decryptToken(`v1.${parts[1]}.${tamperedTag}.${parts[3]}`, ENV_KEY, "GitHub"),
     /could not be decrypted/,
   );
 
-  const tamperedCiphertext = `${parts[3].slice(0, -1)}${parts[3].endsWith("A") ? "B" : "A"}`;
+  const tamperedCiphertext = `${parts[3].startsWith("A") ? "B" : "A"}${parts[3].slice(1)}`;
   assert.throws(
     () => decryptToken(`v1.${parts[1]}.${parts[2]}.${tamperedCiphertext}`, ENV_KEY, "GitHub"),
     /could not be decrypted/,
