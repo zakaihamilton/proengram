@@ -5,10 +5,9 @@ import type { ReactNode } from "react";
 import { getPublicOrigin } from "@/lib/auth/config";
 import { protectedResourceMetadataUrl } from "@/lib/auth/protected-resource";
 import { requireDashboardIdentity } from "@/lib/auth/session";
+import { Status } from "../../ConnectionPrimitives";
 import { GitHubSourcesCard } from "../../GitHubSourcesCard";
 import { GoogleDriveSourcesCard } from "../../GoogleDriveSourcesCard";
-import { SettingsAlerts } from "../../SettingsAlerts";
-import { Status } from "../../ConnectionPrimitives";
 import {
   loadConnectionSettingsBase,
   loadGitHubSettingsData,
@@ -16,6 +15,7 @@ import {
   loadSettingsAlerts,
   type SettingsSearchParams,
 } from "../../load-settings-data";
+import { SettingsAlerts } from "../../SettingsAlerts";
 
 type DetailLayoutProps = {
   title: string;

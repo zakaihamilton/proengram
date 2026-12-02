@@ -1,9 +1,9 @@
 import "server-only";
 
 import { getGoogleDriveAccessToken } from "./accounts";
-import { getGoogleDriveFile, type GoogleDriveFile } from "./drive-api";
+import { type GoogleDriveFile, getGoogleDriveFile } from "./drive-api";
 import { callGoogleDriveMcpTool } from "./mcp-client";
-import { getGoogleDriveSource, listGoogleDriveSources, type GoogleDriveSource } from "./sources";
+import { type GoogleDriveSource, getGoogleDriveSource, listGoogleDriveSources } from "./sources";
 
 const DRIVE_REFERENCE_PREFIX = "gdrive:";
 const DRIVE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
