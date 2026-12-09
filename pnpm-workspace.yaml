@@ -1,5 +1,6 @@
 minimumReleaseAgeExclude:
   - panel-frame-ui@0.2.6 || 0.2.7
+  - repnix@1.2.0
 allowBuilds:
   cpu-features: true
   onnxruntime-node: true
