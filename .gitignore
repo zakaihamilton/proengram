@@ -9,3 +9,5 @@ coverage/
 .repnix/
 *.tsbuildinfo
 .vercel
+
+.ui-preview/

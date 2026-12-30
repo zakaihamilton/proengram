@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "properties": ["margin-top","margin-right","margin-bottom","margin-left","padding-top","padding-right","padding-bottom","padding-left","row-gap","column-gap","font-family","font-size","font-weight","line-height","color","background-color","border-radius"],
+  "styles": [
+    ["0px","0px","0px","0px","36px","42px","56px","42px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","14px","400","normal","rgb(30, 41, 38)","rgba(0, 0, 0, 0)","0px"],
+    ["5px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","41.6px","700","46.592px","rgb(30, 41, 38)","rgba(0, 0, 0, 0)","0px"],
+    ["0px","0px","0px","0px","2px","0px","13px","0px","6px","6px","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","14px","400","normal","rgb(30, 41, 38)","rgb(255, 255, 255)","10px"],
+    ["0px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","12px","400","19.2px","rgb(46, 75, 75)","rgba(0, 0, 0, 0)","0px"],
+    ["0px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","13px","650","18.2px","rgb(30, 41, 38)","rgba(0, 0, 0, 0)","0px"],
+    ["0px","0px","0px","0px","13px","0px","13px","0px","6px","6px","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","14px","400","normal","rgb(30, 41, 38)","rgb(255, 255, 255)","10px"],
+    ["0px","0px","0px","0px","20px","22px","20px","22px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","14px","400","normal","rgb(30, 41, 38)","rgb(255, 255, 255)","10px"],
+    ["4px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","11px","400","normal","rgb(96, 115, 113)","rgba(0, 0, 0, 0)","0px"],
+    ["16px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","38px","650","normal","rgb(23, 54, 56)","rgba(0, 0, 0, 0)","0px"],
+    ["0px","0px","0px","0px","24px","16px","42px","16px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","14px","400","normal","rgb(231, 239, 235)","rgba(0, 0, 0, 0)","0px"],
+    ["5px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","27.2px","700","30.464px","rgb(231, 239, 235)","rgba(0, 0, 0, 0)","0px"],
+    ["0px","0px","0px","0px","2px","0px","13px","0px","6px","6px","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","14px","400","normal","rgb(231, 239, 235)","rgb(23, 31, 27)","10px"],
+    ["0px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","12px","400","19.2px","rgb(178, 201, 194)","rgba(0, 0, 0, 0)","0px"],
+    ["0px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","13px","650","18.2px","rgb(231, 239, 235)","rgba(0, 0, 0, 0)","0px"],
+    ["0px","0px","0px","0px","13px","0px","13px","0px","6px","6px","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","14px","400","normal","rgb(231, 239, 235)","rgb(23, 31, 27)","10px"],
+    ["0px","0px","0px","0px","16px","18px","16px","18px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","14px","400","normal","rgb(231, 239, 235)","rgb(23, 31, 27)","10px"],
+    ["4px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","11px","400","normal","rgb(131, 157, 150)","rgba(0, 0, 0, 0)","0px"],
+    ["10px","0px","0px","0px","0px","0px","0px","0px","normal","normal","Inter, ui-sans-serif, system-ui, -apple-system, \"system-ui\", \"Segoe UI\", sans-serif","30px","650","normal","rgb(230, 241, 237)","rgba(0, 0, 0, 0)","0px"]
+  ],
+  "screens": [
+  {
+    "screen": "overview", "viewport": "desktop-light",
+    "elements": [
+    ["#preview-screen",0],
+    ["h1",1],
+    ["section.pf-card.brain-item:nth-of-type(1)",2],
+    ["section.pf-card.brain-item:nth-of-type(1) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(1) > span.brain-item-title",4],
+    ["section.pf-card.brain-item:nth-of-type(2)",5],
+    ["section.pf-card.brain-item:nth-of-type(2) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(2) > span.brain-item-title",4],
+    ["section.pf-card.brain-item:nth-of-type(3)",5],
+    ["section.pf-card.brain-item:nth-of-type(3) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(3) > span.brain-item-title",4],
+    ["section.pf-card.metric-card:nth-of-type(1)",6],
+    ["section.pf-card.metric-card:nth-of-type(1) > div.metric-note:nth-of-type(2)",7],
+    ["section.pf-card.metric-card:nth-of-type(1) > strong.metric-value",8],
+    ["section.pf-card.metric-card:nth-of-type(2)",6],
+    ["section.pf-card.metric-card:nth-of-type(2) > div.metric-note:nth-of-type(2)",7],
+    ["section.pf-card.metric-card:nth-of-type(2) > strong.metric-value",8],
+    ["section.pf-card.metric-card:nth-of-type(3)",6],
+    ["section.pf-card.metric-card:nth-of-type(3) > div.metric-note:nth-of-type(2)",7],
+    ["section.pf-card.metric-card:nth-of-type(3) > strong.metric-value",8]
+    ]
+  },
+  {
+    "screen": "overview", "viewport": "mobile-dark",
+    "elements": [
+    ["#preview-screen",9],
+    ["h1",10],
+    ["section.pf-card.brain-item:nth-of-type(1)",11],
+    ["section.pf-card.brain-item:nth-of-type(1) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(1) > span.brain-item-title",13],
+    ["section.pf-card.brain-item:nth-of-type(2)",14],
+    ["section.pf-card.brain-item:nth-of-type(2) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(2) > span.brain-item-title",13],
+    ["section.pf-card.brain-item:nth-of-type(3)",14],
+    ["section.pf-card.brain-item:nth-of-type(3) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(3) > span.brain-item-title",13],
+    ["section.pf-card.metric-card:nth-of-type(1)",15],
+    ["section.pf-card.metric-card:nth-of-type(1) > div.metric-note:nth-of-type(2)",16],
+    ["section.pf-card.metric-card:nth-of-type(1) > strong.metric-value",17],
+    ["section.pf-card.metric-card:nth-of-type(2)",15],
+    ["section.pf-card.metric-card:nth-of-type(2) > div.metric-note:nth-of-type(2)",16],
+    ["section.pf-card.metric-card:nth-of-type(2) > strong.metric-value",17],
+    ["section.pf-card.metric-card:nth-of-type(3)",15],
+    ["section.pf-card.metric-card:nth-of-type(3) > div.metric-note:nth-of-type(2)",16],
+    ["section.pf-card.metric-card:nth-of-type(3) > strong.metric-value",17]
+    ]
+  },
+  {
+    "screen": "knowledge", "viewport": "desktop-light",
+    "elements": [
+    ["#preview-screen",0],
+    ["h1",1],
+    ["section.pf-card.brain-item:nth-of-type(1)",2],
+    ["section.pf-card.brain-item:nth-of-type(1) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(1) > span.brain-item-title",4],
+    ["section.pf-card.brain-item:nth-of-type(2)",5],
+    ["section.pf-card.brain-item:nth-of-type(2) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(2) > span.brain-item-title",4],
+    ["section.pf-card.brain-item:nth-of-type(3)",5],
+    ["section.pf-card.brain-item:nth-of-type(3) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(3) > span.brain-item-title",4]
+    ]
+  },
+  {
+    "screen": "knowledge", "viewport": "mobile-dark",
+    "elements": [
+    ["#preview-screen",9],
+    ["h1",10],
+    ["section.pf-card.brain-item:nth-of-type(1)",11],
+    ["section.pf-card.brain-item:nth-of-type(1) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(1) > span.brain-item-title",13],
+    ["section.pf-card.brain-item:nth-of-type(2)",14],
+    ["section.pf-card.brain-item:nth-of-type(2) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(2) > span.brain-item-title",13],
+    ["section.pf-card.brain-item:nth-of-type(3)",14],
+    ["section.pf-card.brain-item:nth-of-type(3) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(3) > span.brain-item-title",13]
+    ]
+  },
+  {
+    "screen": "saved", "viewport": "desktop-light",
+    "elements": [
+    ["#preview-screen",0],
+    ["h1",1],
+    ["section.pf-card.brain-item:nth-of-type(1)",2],
+    ["section.pf-card.brain-item:nth-of-type(1) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(1) > span.brain-item-title",4],
+    ["section.pf-card.brain-item:nth-of-type(2)",5],
+    ["section.pf-card.brain-item:nth-of-type(2) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(2) > span.brain-item-title",4],
+    ["section.pf-card.brain-item:nth-of-type(3)",5],
+    ["section.pf-card.brain-item:nth-of-type(3) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(3) > span.brain-item-title",4]
+    ]
+  },
+  {
+    "screen": "saved", "viewport": "mobile-dark",
+    "elements": [
+    ["#preview-screen",9],
+    ["h1",10],
+    ["section.pf-card.brain-item:nth-of-type(1)",11],
+    ["section.pf-card.brain-item:nth-of-type(1) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(1) > span.brain-item-title",13],
+    ["section.pf-card.brain-item:nth-of-type(2)",14],
+    ["section.pf-card.brain-item:nth-of-type(2) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(2) > span.brain-item-title",13],
+    ["section.pf-card.brain-item:nth-of-type(3)",14],
+    ["section.pf-card.brain-item:nth-of-type(3) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(3) > span.brain-item-title",13]
+    ]
+  },
+  {
+    "screen": "policies", "viewport": "desktop-light",
+    "elements": [
+    ["#preview-screen",0],
+    ["h1",1],
+    ["section.pf-card.brain-item:nth-of-type(1)",2],
+    ["section.pf-card.brain-item:nth-of-type(1) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(1) > span.brain-item-title",4],
+    ["section.pf-card.brain-item:nth-of-type(2)",5],
+    ["section.pf-card.brain-item:nth-of-type(2) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(2) > span.brain-item-title",4],
+    ["section.pf-card.brain-item:nth-of-type(3)",5],
+    ["section.pf-card.brain-item:nth-of-type(3) > p.brain-item-excerpt",3],
+    ["section.pf-card.brain-item:nth-of-type(3) > span.brain-item-title",4]
+    ]
+  },
+  {
+    "screen": "policies", "viewport": "mobile-dark",
+    "elements": [
+    ["#preview-screen",9],
+    ["h1",10],
+    ["section.pf-card.brain-item:nth-of-type(1)",11],
+    ["section.pf-card.brain-item:nth-of-type(1) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(1) > span.brain-item-title",13],
+    ["section.pf-card.brain-item:nth-of-type(2)",14],
+    ["section.pf-card.brain-item:nth-of-type(2) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(2) > span.brain-item-title",13],
+    ["section.pf-card.brain-item:nth-of-type(3)",14],
+    ["section.pf-card.brain-item:nth-of-type(3) > p.brain-item-excerpt",12],
+    ["section.pf-card.brain-item:nth-of-type(3) > span.brain-item-title",13]
+    ]
+  }
+  ]
+}
