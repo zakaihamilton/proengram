@@ -35,9 +35,13 @@ const sampleItems = [
   },
 ];
 
-export function PreviewGallery() {
-  const [screen, setScreen] = useState("overview");
-  const [scenario, setScenario] = useState("populated");
+export function PreviewGallery({ initial }: { initial?: { screen?: string; scenario?: string } }) {
+  const [screen, setScreen] = useState(
+    screens.find((item) => item.value === initial?.screen)?.value ?? "overview",
+  );
+  const [scenario, setScenario] = useState(
+    scenarios.find((item) => item.value === initial?.scenario)?.value ?? "populated",
+  );
   const title = screens.find((item) => item.value === screen)?.label ?? "Overview";
   const connected = scenario === "populated" || scenario === "empty";
   const nav = (
@@ -97,7 +101,11 @@ export function PreviewGallery() {
           </div>
         }
       >
-        <main className="page-content preview-content" id="preview-screen">
+        <main
+          className="page-content preview-content"
+          id="preview-screen"
+          data-preview-screen={screen}
+        >
           <div className="preview-state-note">Scenario: {scenario} · all values are synthetic</div>
           {scenario === "denied" ? (
             <EmptyState

@@ -9,3 +9,9 @@ coverage/
 .repnix/
 *.tsbuildinfo
 .vercel
+
+.ui-preview/
+
+# Playwright generated output
+test-results/
+playwright-report/
