@@ -9,4 +9,5 @@ allowBuilds:
   sharp: true
   ssh2: true
 patchedDependencies:
+  ui-preview-kit@0.2.2: patches/ui-preview-kit@0.2.2.patch
   onnxruntime-node@1.21.0: patches/onnxruntime-node@1.21.0.patch
