@@ -42,7 +42,7 @@
     "react-dom": "^19.3.0",
     "server-only": "^0.0.1",
     "ssh2": "1.17.0",
-    "ui-preview-kit": "0.2.2",
+    "ui-preview-kit": "0.2.3",
     "ws": "8.22.0",
     "zod": "^3.25.76"
   },
